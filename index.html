@@ -1,3 +1,8 @@
+Adicionei uma seção dedicada exclusivamente à **História & Origem do Personagem** dentro da aba **Pertences & Notas**, separando-a das anotações gerais de campanha.
+
+O campo já está integrado ao sistema de salvamento automático (`localStorage`), à exportação/importação via JSON e aos metadados do PDF.
+
+```html
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -248,7 +253,7 @@
                 <i class="fa-solid fa-user-gear mr-1"></i> Aparência & Foto
             </button>
             <button class="tab-btn px-4 py-2 text-xs md:text-sm font-bold uppercase rounded-t tracking-wider whitespace-nowrap" onclick="switchTab(event, 'tab-anotacoes')">
-                <i class="fa-solid fa-book-open mr-1"></i> Pertences & Notas
+                <i class="fa-solid fa-book-open mr-1"></i> História, Pertences & Notas
             </button>
         </div>
 
@@ -379,15 +384,25 @@
             </div>
         </div>
 
-        <!-- Aba 4: Pertences & Notas -->
+        <!-- Aba 4: História, Pertences & Notas -->
         <div id="tab-anotacoes" class="tab-content hidden space-y-4">
             <div>
-                <label for="pertences-text" class="block text-xs uppercase text-[#a88d58] mb-1 font-bold">Artefatos Selados & Inventário</label>
-                <textarea id="pertences-text" rows="5" class="input-dark w-full p-3 rounded text-sm" placeholder="Liste seus pertences, itens valiosos, armas e selos..."></textarea>
+                <label for="historia-text" class="block text-xs uppercase text-[#a88d58] mb-1 font-bold">
+                    <i class="fa-solid fa-feather-pointed mr-1"></i> História & Origem do Personagem
+                </label>
+                <textarea id="historia-text" rows="6" class="input-dark w-full p-3 rounded text-sm" placeholder="Escreva o passado do seu personagem, sua vida antes de despertar como Beyonder, motivações, família e âncoras emocionais..."></textarea>
             </div>
             <div>
-                <label for="notas-text" class="block text-xs uppercase text-[#a88d58] mb-1 font-bold">Notas, Rituais & Histórico</label>
-                <textarea id="notas-text" rows="6" class="input-dark w-full p-3 rounded text-sm" placeholder="Anotações gerais, rituais conhecidos, contatos..."></textarea>
+                <label for="pertences-text" class="block text-xs uppercase text-[#a88d58] mb-1 font-bold">
+                    <i class="fa-solid fa-suitcase mr-1"></i> Artefatos Selados & Inventário
+                </label>
+                <textarea id="pertences-text" rows="4" class="input-dark w-full p-3 rounded text-sm" placeholder="Liste seus pertences, itens valiosos, armas e selos..."></textarea>
+            </div>
+            <div>
+                <label for="notas-text" class="block text-xs uppercase text-[#a88d58] mb-1 font-bold">
+                    <i class="fa-solid fa-scroll mr-1"></i> Notas de Investigação & Rituais
+                </label>
+                <textarea id="notas-text" rows="5" class="input-dark w-full p-3 rounded text-sm" placeholder="Anotações gerais da campanha, rituais conhecidos, contatos, pistas..."></textarea>
             </div>
         </div>
 
@@ -892,3 +907,5 @@
     </script>
 </body>
 </html>
+
+```
