@@ -154,12 +154,6 @@
         .pdf-mode #skills-container > div {
             padding: 0.2rem 0.4rem !important;
         }
-        .pdf-mode .pdf-page-break {
-            break-before: page !important;
-            page-break-before: always !important;
-            margin-top: 0 !important;
-            padding-top: 0.5rem !important;
-        }
         .pdf-mode .pdf-section-title {
             margin-top: 0.85rem !important;
             padding-top: 0.65rem !important;
@@ -389,7 +383,7 @@
         </div>
 
         <!-- Aba 2: Habilidades Beyonder & Perda de Controle (Inicia a Página 2 no PDF) -->
-        <div id="tab-habilidades" class="tab-content hidden space-y-5 pdf-page-break">
+        <div id="tab-habilidades" class="tab-content hidden space-y-5">
             <!-- Gerenciador de Habilidades da Sequência -->
             <div class="avoid-break">
                 <div class="flex justify-between items-center mb-2">
@@ -774,7 +768,7 @@
             });
         }
 
-        // Prepara a ficha para PDF com modo compacto e quebra de página limpa
+        // Prepara a ficha para PDF com divisão EXATA entre Página 1 e Página 2
         function prepararVisaoCompleta() {
             const container = document.getElementById('ficha-container');
             container.classList.add('pdf-mode');
@@ -786,6 +780,15 @@
                     c.classList.add('pdf-section-title');
                 }
             });
+
+            // Injeta uma quebra de página NATIVA do html2pdf antes de Habilidades Beyonder
+            const tabHabilidades = document.getElementById('tab-habilidades');
+            if (tabHabilidades && !document.getElementById('temp-page-break-1')) {
+                const pb = document.createElement('div');
+                pb.id = 'temp-page-break-1';
+                pb.className = 'html2pdf__page-break temp-pdf-break';
+                tabHabilidades.parentNode.insertBefore(pb, tabHabilidades);
+            }
 
             // Esconde a caixa de foto no PDF se não houver imagem carregada
             const img = document.getElementById('aparencia-img');
@@ -810,6 +813,8 @@
             const container = document.getElementById('ficha-container');
             container.classList.remove('pdf-mode');
 
+            // Remove as quebras de página e espelhos temporários
+            document.querySelectorAll('.temp-pdf-break').forEach(el => el.remove());
             document.querySelectorAll('.temp-pdf-mirror').forEach(el => el.remove());
             document.querySelectorAll('#ficha-container textarea').forEach(ta => {
                 ta.style.display = ta.dataset.prevDisplay || '';
@@ -854,7 +859,7 @@
                 image:        { type: 'jpeg', quality: 0.98 },
                 html2canvas:  { scale: 2, useCORS: true, backgroundColor: '#080a0f', scrollY: 0 },
                 jsPDF:        { unit: 'in', format: 'a4', orientation: 'portrait' },
-                pagebreak:    { mode: ['css', 'legacy'] }
+                pagebreak:    { mode: ['avoid-all', 'css', 'legacy'] }
             };
 
             html2pdf().set(opt).from(element).toPdf().get('pdf').then((pdf) => {
@@ -889,7 +894,7 @@
                         image: { type: 'jpeg', quality: 0.95 },
                         html2canvas: { scale: 1.5, useCORS: true, backgroundColor: '#080a0f', scrollY: 0 },
                         jsPDF: { unit: 'in', format: 'a4', orientation: 'portrait' },
-                        pagebreak: { mode: ['css', 'legacy'] }
+                        pagebreak: { mode: ['avoid-all', 'css', 'legacy'] }
                     };
 
                     const pdfWorker = html2pdf().set(opt).from(element);
@@ -1015,3 +1020,4 @@
     </script>
 </body>
 </html>
+
