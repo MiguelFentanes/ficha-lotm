@@ -116,8 +116,8 @@
 </head>
 <body class="min-h-screen p-2 md:p-6">
 
-    <!-- Modal de Conta (Onboarding obrigatório: Criar Conta / Entrar / Convidado) -->
-    <div id="auth-modal" class="fixed inset-0 z-50 bg-black/90 backdrop-blur-sm flex items-center justify-center p-4">
+    <!-- Modal de Conta (começa hidden para não piscar na tela de quem já está logado) -->
+    <div id="auth-modal" class="hidden fixed inset-0 z-50 bg-black/90 backdrop-blur-sm flex items-center justify-center p-4">
         <div class="bg-dark-card rounded-lg max-w-md w-full p-6 relative border border-[#9a783e]">
             <button type="button" id="btn-fechar-auth" onclick="fecharModalAuth()" class="hidden absolute top-3 right-3 text-[#a88d58] hover:text-white text-lg">
                 <i class="fa-solid fa-xmark"></i>
@@ -179,9 +179,9 @@
         <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
             <div class="flex flex-wrap items-center gap-2 text-xs">
                 <span id="cloud-status" class="px-2.5 py-1 rounded bg-black/50 border border-[#4a3a20] text-[#a88d58] flex items-center">
-                    <i class="fa-solid fa-hard-drive mr-1.5"></i> Modo Convidado (Local)
+                    <i class="fa-solid fa-spinner fa-spin mr-1.5"></i> Verificando sessão...
                 </span>
-                <button type="button" id="btn-abrir-auth" onclick="abrirModalAuth('register')" class="btn-stepper px-3 py-1.5 rounded font-bold flex items-center border-amber-600/70">
+                <button type="button" id="btn-abrir-auth" onclick="abrirModalAuth('register')" class="hidden btn-stepper px-3 py-1.5 rounded font-bold items-center border-amber-600/70">
                     <i class="fa-solid fa-user mr-1.5 text-amber-300"></i> Entrar / Criar Conta
                 </button>
                 <button type="button" id="btn-sair-conta" onclick="sairConta()" class="btn-stepper px-3 py-1.5 rounded font-bold hidden items-center border-gray-600">
@@ -516,14 +516,14 @@
             </div>
         </div>
 
-        <!-- Aba 6: Painel do Mestre (Somente Leitura) -->
+        <!-- Aba 6: Painel do Mestre (Somente Leitura + Delete) -->
         <div id="tab-mestre" class="tab-content hidden space-y-4">
             <div class="flex flex-wrap items-center justify-between gap-2">
                 <div>
                     <h2 class="cinzel text-base font-bold text-amber-300 uppercase">
                         <i class="fa-solid fa-crown mr-1.5"></i> Contas dos Jogadores
                     </h2>
-                    <p class="text-xs text-[#a88d58]">Visualização somente leitura. Nenhuma alteração feita em fichas de jogadores é salva.</p>
+                    <p class="text-xs text-[#a88d58]">Abrir abre em modo somente leitura. Apagar remove a ficha do Firestore na hora.</p>
                 </div>
                 <button type="button" onclick="carregarListaJogadoresMestre()" class="btn-stepper px-3 py-1.5 rounded text-xs font-bold">
                     <i class="fa-solid fa-rotate-right mr-1"></i> Atualizar Lista
@@ -1134,14 +1134,34 @@
                                 <div class="text-sm font-bold text-[#fceabb] truncate">${personagem}</div>
                                 <div class="text-[11px] text-[#a88d58] truncate">${seq} • PV ${pv} • SAN ${san}</div>
                             </div>
-                            <button type="button" onclick="abrirFichaJogadorMestre(${idx})" class="btn-stepper px-3 py-1.5 rounded text-xs font-bold shrink-0">
-                                <i class="fa-solid fa-folder-open mr-1"></i> Abrir
-                            </button>
+                            <div class="flex items-center gap-1.5 shrink-0">
+                                <button type="button" onclick="abrirFichaJogadorMestre(${idx})" class="btn-stepper px-3 py-1.5 rounded text-xs font-bold">
+                                    <i class="fa-solid fa-folder-open mr-1"></i> Abrir
+                                </button>
+                                <button type="button" onclick="apagarFichaJogadorMestre(${idx})" class="px-2.5 py-1.5 rounded text-xs font-bold bg-red-950/60 border border-red-700/80 text-red-300 hover:bg-red-900/70 transition" title="Apagar ficha do Firestore">
+                                    <i class="fa-solid fa-trash"></i>
+                                </button>
+                            </div>
                         </div>
                     `;
                 }).join('');
             } catch (e) {
                 listEl.innerHTML = '<div class="text-xs text-red-400">Erro ao listar fichas. Verifique as regras de leitura do Mestre no Firestore.</div>';
+            }
+        }
+
+        async function apagarFichaJogadorMestre(idx) {
+            const item = masterPlayersCache[idx];
+            if (!item || !window.firebaseCloud?.deleteSheetById) return;
+            const label = item.username || item.id;
+            const ok = window.confirm(`Apagar a ficha de @${label} do banco de dados (Firestore)?\n\nObs.: o navegador não consegue apagar o login no Firebase Auth diretamente; se quiser remover o login também, apague @${label} em Authentication no console do Firebase.`);
+            if (!ok) return;
+
+            try {
+                await window.firebaseCloud.deleteSheetById(item.id);
+                await carregarListaJogadoresMestre();
+            } catch (e) {
+                alert('Não foi possível apagar a ficha. Verifique se a regra allow delete do Mestre foi publicada no Firestore.');
             }
         }
 
@@ -1193,6 +1213,8 @@
         import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
         import {
             getAuth,
+            setPersistence,
+            browserLocalPersistence,
             createUserWithEmailAndPassword,
             signInWithEmailAndPassword,
             signOut,
@@ -1203,6 +1225,7 @@
             doc,
             getDoc,
             setDoc,
+            deleteDoc,
             collection,
             getDocs
         } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
@@ -1218,6 +1241,7 @@
 
         const app = initializeApp(firebaseConfig);
         const auth = getAuth(app);
+        setPersistence(auth, browserLocalPersistence).catch(() => {});
         const db = getFirestore(app);
         const DOMAIN = "ficha-lotm.app";
         const MASTER_INTERNAL_PASS = "master_lotm_2026";
@@ -1261,6 +1285,10 @@
                 const snap = await getDocs(collection(db, "fichas"));
                 return snap.docs.map(d => ({ id: d.id, ...d.data() }));
             },
+            async deleteSheetById(uid) {
+                if (!this.isMaster || !uid) return;
+                await deleteDoc(doc(db, "fichas", uid));
+            },
             async logout() {
                 await signOut(auth);
             }
@@ -1283,6 +1311,7 @@
 
                 modal.classList.add("hidden");
                 btnAuth.classList.add("hidden");
+                btnAuth.classList.remove("flex");
                 btnLogout.classList.remove("hidden");
                 btnLogout.classList.add("flex");
 
@@ -1317,6 +1346,7 @@
                 window.firebaseCloud.isMaster = false;
 
                 btnAuth.classList.remove("hidden");
+                btnAuth.classList.add("flex");
                 btnLogout.classList.add("hidden");
                 btnLogout.classList.remove("flex");
                 tabMestre.classList.add("hidden");
@@ -1336,5 +1366,3 @@
     </script>
 </body>
 </html>
-
-```
