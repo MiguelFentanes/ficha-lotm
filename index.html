@@ -1,3 +1,25 @@
+Adicionei uma aba especial **Mestre** (somente leitura) com login dedicado para `master` / senha `master`, mantendo todas as funcionalidades anteriores (finanças, endereço, profissão, salário, aparência com foto + descrição, PDF em blocos e sincronização automática no Firestore).
+
+### Como funciona o acesso do Mestre
+
+* **Segurança real (importante):** no Firebase Authentication, senhas com menos de 6 caracteres são rejeitadas — então, por baixo dos panos, o código usa o `username` `master` com a senha interna `master_lotm_2026` (você digita `master` e `master` no modal). Além disso, **regras de Firestore no cliente não substituem permissões reais de backend**: se você deixar a regra `allow read: if request.auth != null`, qualquer usuário logado conseguiria ler `fichas`. Para proteger de verdade, cadastre a conta do Mestre no Firebase Auth e use a regra abaixo no Firestore (substituindo `UID_DO_MESTRE` pelo UID real da conta `master`).
+* **Modo somente leitura:** ao entrar como `master`, a aba **Mestre** lista todas as fichas em `fichas`, permite **Abrir Ficha** para inspeção completa e bloqueia edições (`readOnly` / `disabled`, sem salvar na nuvem e sem `localStorage` poluído), além de oferecer **Voltar ao Painel do Mestre**.
+
+```javascript
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /fichas/{userId} {
+      allow read: if request.auth != null &&
+        (request.auth.uid == userId || request.auth.uid == "UID_DO_MESTRE");
+      allow write: if request.auth != null && request.auth.uid == userId;
+    }
+  }
+}
+
+```
+
+```html
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -159,6 +181,13 @@
             object-fit: contain;
             border-radius: 4px;
         }
+
+        .readonly-sheet input,
+        .readonly-sheet textarea,
+        .readonly-sheet select {
+            pointer-events: none;
+            opacity: 0.92;
+        }
     </style>
 </head>
 <body class="min-h-screen p-2 md:p-6">
@@ -188,12 +217,12 @@
             <form id="auth-form" onsubmit="submeterAuth(event)" class="space-y-3">
                 <div>
                     <label for="auth-username" class="block text-xs uppercase text-[#a88d58] mb-1 font-bold">Username</label>
-                    <input type="text" id="auth-username" required autocomplete="username" class="input-dark w-full p-2.5 rounded text-sm" placeholder="ex: klein_moretti">
+                    <input type="text" id="auth-username" required autocomplete="username" class="input-dark w-full p-2.5 rounded text-sm" placeholder="ex: klein_moretti ou master">
                     <span class="text-[10px] text-gray-400">Apenas letras, números, ponto, traço ou sublinhado (mín. 3 caracteres).</span>
                 </div>
                 <div>
                     <label for="auth-password" class="block text-xs uppercase text-[#a88d58] mb-1 font-bold">Palavra-passe</label>
-                    <input type="password" id="auth-password" required minlength="6" autocomplete="current-password" class="input-dark w-full p-2.5 rounded text-sm" placeholder="Mínimo 6 caracteres">
+                    <input type="password" id="auth-password" required minlength="6" autocomplete="current-password" class="input-dark w-full p-2.5 rounded text-sm" placeholder="Mínimo 6 caracteres (ou master para o Mestre)">
                 </div>
                 <p id="auth-error" class="text-xs text-red-400 hidden"></p>
                 <button type="submit" id="auth-submit-btn" class="btn-stepper w-full py-2.5 rounded text-sm font-bold uppercase">
@@ -205,6 +234,17 @@
 
     <div id="ficha-container" class="max-w-5xl mx-auto bg-dark-card rounded-lg p-4 md:p-8 relative">
         
+        <!-- Banner de Somente Leitura do Mestre -->
+        <div id="master-readonly-banner" class="hidden mb-4 p-3 rounded border border-amber-500/80 bg-amber-950/50 flex flex-wrap items-center justify-between gap-2 text-xs" data-html2canvas-ignore="true">
+            <div class="text-amber-200 font-bold">
+                <i class="fa-solid fa-eye mr-1.5 text-amber-400"></i>
+                Modo Mestre (Somente Leitura): visualizando <span id="master-viewing-name" class="text-white underline"></span>
+            </div>
+            <button type="button" onclick="voltarPainelMestre()" class="btn-stepper px-3 py-1.5 rounded font-bold">
+                <i class="fa-solid fa-arrow-left mr-1"></i> Voltar ao Painel do Mestre
+            </button>
+        </div>
+
         <!-- Barra de Conta + Botões de Ação -->
         <div class="flex flex-wrap items-center justify-between gap-2 mb-4" data-html2canvas-ignore="true">
             <div class="flex flex-wrap items-center gap-2 text-xs">
@@ -337,11 +377,17 @@
             <button class="tab-btn px-4 py-2 text-xs md:text-sm font-bold uppercase rounded-t tracking-wider whitespace-nowrap" onclick="switchTab(event, 'tab-habilidades')">
                 <i class="fa-solid fa-wand-magic-sparkles mr-1"></i> Habilidades Beyonder
             </button>
+            <button class="tab-btn px-4 py-2 text-xs md:text-sm font-bold uppercase rounded-t tracking-wider whitespace-nowrap" onclick="switchTab(event, 'tab-financas')">
+                <i class="fa-solid fa-coins mr-1"></i> Finanças & Vida Civil
+            </button>
             <button class="tab-btn px-4 py-2 text-xs md:text-sm font-bold uppercase rounded-t tracking-wider whitespace-nowrap" onclick="switchTab(event, 'tab-detalhes')">
                 <i class="fa-solid fa-user-gear mr-1"></i> Aparência & Foto
             </button>
             <button class="tab-btn px-4 py-2 text-xs md:text-sm font-bold uppercase rounded-t tracking-wider whitespace-nowrap" onclick="switchTab(event, 'tab-anotacoes')">
                 <i class="fa-solid fa-book-open mr-1"></i> História, Pertences & Notas
+            </button>
+            <button id="tab-btn-mestre" class="tab-btn hidden px-4 py-2 text-xs md:text-sm font-bold uppercase rounded-t tracking-wider whitespace-nowrap text-amber-300" onclick="switchTab(event, 'tab-mestre')">
+                <i class="fa-solid fa-crown mr-1"></i> Mestre
             </button>
         </div>
 
@@ -438,7 +484,67 @@
             </div>
         </div>
 
-        <!-- Aba 3: Aparência & Foto Local -->
+        <!-- Aba 3: Finanças & Vida Civil -->
+        <div id="tab-financas" class="tab-content hidden space-y-5">
+            <div class="pdf-block">
+                <div class="flex flex-wrap justify-between items-center gap-2 mb-3">
+                    <h2 class="cinzel text-sm font-bold text-[#d4af37] uppercase">
+                        <i class="fa-solid fa-coins mr-1.5"></i> Carteira (Moedas)
+                    </h2>
+                    <span id="total-libras-resumo" class="text-xs font-bold text-amber-300 bg-black/50 border border-[#4a3a20] px-2.5 py-1 rounded">
+                        Total aprox.: £0.00
+                    </span>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div class="input-dark p-3 rounded border border-amber-800/70">
+                        <label for="dinheiro-pence" class="block text-xs uppercase text-amber-300 mb-1 font-bold">
+                            <i class="fa-solid fa-circle-dot mr-1"></i> Pence (d)
+                        </label>
+                        <input type="number" id="dinheiro-pence" min="0" class="input-dark w-full p-2 rounded text-sm font-bold text-center" placeholder="0" oninput="atualizarResumoMoedas()">
+                        <span class="text-[10px] text-gray-400 block mt-1">12 Pence = 1 Soli</span>
+                    </div>
+
+                    <div class="input-dark p-3 rounded border border-amber-600/70">
+                        <label for="dinheiro-solis" class="block text-xs uppercase text-amber-300 mb-1 font-bold">
+                            <i class="fa-solid fa-sun mr-1"></i> Solis (s)
+                        </label>
+                        <input type="number" id="dinheiro-solis" min="0" class="input-dark w-full p-2 rounded text-sm font-bold text-center" placeholder="0" oninput="atualizarResumoMoedas()">
+                        <span class="text-[10px] text-gray-400 block mt-1">20 Solis = 1 Libra</span>
+                    </div>
+
+                    <div class="input-dark p-3 rounded border border-yellow-500/70">
+                        <label for="dinheiro-libras" class="block text-xs uppercase text-yellow-300 mb-1 font-bold">
+                            <i class="fa-solid fa-sterling-sign mr-1"></i> Libras (£)
+                        </label>
+                        <input type="number" id="dinheiro-libras" min="0" class="input-dark w-full p-2 rounded text-sm font-bold text-center" placeholder="0" oninput="atualizarResumoMoedas()">
+                        <span class="text-[10px] text-gray-400 block mt-1">Moeda principal</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="pdf-block">
+                <h2 class="cinzel text-sm font-bold text-[#d4af37] uppercase mb-3">
+                    <i class="fa-solid fa-briefcase mr-1.5"></i> Profissão, Salário & Endereço
+                </h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label for="char-profissao" class="block text-xs uppercase text-[#a88d58] mb-1 font-bold">Profissão</label>
+                        <input type="text" id="char-profissao" class="input-dark w-full p-2.5 rounded text-sm" placeholder="Ex: Contador, Detetive, Repórter...">
+                    </div>
+                    <div>
+                        <label for="char-salario" class="block text-xs uppercase text-[#a88d58] mb-1 font-bold">Salário / Renda</label>
+                        <input type="text" id="char-salario" class="input-dark w-full p-2.5 rounded text-sm" placeholder="Ex: £5 por semana / 12 Solis por mês">
+                    </div>
+                    <div class="md:col-span-2">
+                        <label for="char-endereco" class="block text-xs uppercase text-[#a88d58] mb-1 font-bold">Endereço</label>
+                        <input type="text" id="char-endereco" class="input-dark w-full p-2.5 rounded text-sm" placeholder="Ex: Rua Iron Gate, nº 16, Tingen">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Aba 4: Aparência & Foto Local -->
         <div id="tab-detalhes" class="tab-content hidden space-y-4">
             <div class="pdf-block">
                 <label class="block text-xs uppercase text-[#a88d58] mb-1 font-bold">Foto do Personagem</label>
@@ -467,7 +573,7 @@
             </div>
         </div>
 
-        <!-- Aba 4: História, Pertences & Notas -->
+        <!-- Aba 5: História, Pertences & Notas -->
         <div id="tab-anotacoes" class="tab-content hidden space-y-4">
             <div class="pdf-block">
                 <label for="historia-text" class="block text-xs uppercase text-[#a88d58] mb-1 font-bold">
@@ -486,6 +592,24 @@
                     <i class="fa-solid fa-scroll mr-1"></i> Notas de Investigação & Rituais
                 </label>
                 <textarea id="notas-text" rows="5" class="input-dark w-full p-3 rounded text-sm" placeholder="Anotações gerais da campanha, rituais conhecidos, contatos, pistas..."></textarea>
+            </div>
+        </div>
+
+        <!-- Aba 6: Painel do Mestre (Somente Leitura) -->
+        <div id="tab-mestre" class="tab-content hidden space-y-4" data-html2canvas-ignore="true">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                    <h2 class="cinzel text-base font-bold text-amber-300 uppercase">
+                        <i class="fa-solid fa-crown mr-1.5"></i> Contas dos Jogadores
+                    </h2>
+                    <p class="text-xs text-[#a88d58]">Visualização somente leitura. Nenhuma alteração feita em fichas de jogadores é salva.</p>
+                </div>
+                <button type="button" onclick="carregarListaJogadoresMestre()" class="btn-stepper px-3 py-1.5 rounded text-xs font-bold">
+                    <i class="fa-solid fa-rotate-right mr-1"></i> Atualizar Lista
+                </button>
+            </div>
+            <div id="master-players-list" class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                <div class="text-xs text-[#a88d58] italic">Carregando contas...</div>
             </div>
         </div>
 
@@ -527,15 +651,57 @@
         let cloudSyncTimer = null;
         let isApplyingCloudData = false;
         let isSigningOut = false;
+        let isMasterReadOnly = false;
+        let masterPlayersCache = [];
 
         function switchTab(evt, tabId) {
             document.querySelectorAll('.tab-content').forEach(c => c.classList.add('hidden'));
             document.querySelectorAll('.tab-btn').forEach(t => t.classList.remove('active'));
             document.getElementById(tabId).classList.remove('hidden');
-            evt.currentTarget.classList.add('active');
+            if (evt && evt.currentTarget) evt.currentTarget.classList.add('active');
+            if (tabId === 'tab-mestre' && window.firebaseCloud?.isMaster) {
+                carregarListaJogadoresMestre();
+            }
+        }
+
+        function ativarModoSomenteLeituraMestre(ativo, rotulo = '') {
+            isMasterReadOnly = ativo;
+            const container = document.getElementById('ficha-container');
+            const banner = document.getElementById('master-readonly-banner');
+            const nameEl = document.getElementById('master-viewing-name');
+
+            if (ativo) {
+                container.classList.add('readonly-sheet');
+                banner.classList.remove('hidden');
+                banner.classList.add('flex');
+                if (nameEl) nameEl.textContent = rotulo;
+                container.querySelectorAll('button[data-html2canvas-ignore="true"]').forEach(btn => {
+                    if (btn.closest('#master-readonly-banner') || btn.id === 'btn-sair-conta' || btn.classList.contains('tab-btn')) return;
+                    if (btn.onclick?.toString().includes('baixarPDF') || btn.onclick?.toString().includes('compartilharWhatsApp')) return;
+                    btn.classList.add('hidden');
+                });
+            } else {
+                container.classList.remove('readonly-sheet');
+                banner.classList.add('hidden');
+                banner.classList.remove('flex');
+                container.querySelectorAll('button').forEach(btn => btn.classList.remove('hidden'));
+                if (!window.firebaseCloud?.isMaster) {
+                    document.getElementById('tab-btn-mestre')?.classList.add('hidden');
+                }
+            }
+        }
+
+        function voltarPainelMestre() {
+            const tabBtn = document.getElementById('tab-btn-mestre');
+            document.querySelectorAll('.tab-content').forEach(c => c.classList.add('hidden'));
+            document.querySelectorAll('.tab-btn').forEach(t => t.classList.remove('active'));
+            document.getElementById('tab-mestre').classList.remove('hidden');
+            tabBtn?.classList.add('active');
+            carregarListaJogadoresMestre();
         }
 
         function changeValue(inputId, delta) {
+            if (isMasterReadOnly) return;
             const el = document.getElementById(inputId);
             if (!el) return;
             el.value = (parseInt(el.value, 10) || 0) + delta;
@@ -552,12 +718,32 @@
             return mod >= 0 ? `+${mod}` : `${mod}`;
         }
 
+        function calcularTotalEmLibras(pence, solis, libras) {
+            const p = Math.max(0, parseFloat(pence) || 0);
+            const s = Math.max(0, parseFloat(solis) || 0);
+            const l = Math.max(0, parseFloat(libras) || 0);
+            return l + (s / 20) + (p / 240);
+        }
+
+        function atualizarResumoMoedas() {
+            const el = document.getElementById('total-libras-resumo');
+            if (!el) return;
+            const total = calcularTotalEmLibras(
+                document.getElementById('dinheiro-pence')?.value,
+                document.getElementById('dinheiro-solis')?.value,
+                document.getElementById('dinheiro-libras')?.value
+            );
+            el.textContent = `Total aprox.: £${total.toFixed(2)}`;
+        }
+
         function marcarManual(tipo) {
+            if (isMasterReadOnly) return;
             manualFlags[tipo] = true;
             localStorage.setItem('manual_' + tipo, 'true');
         }
 
         function recalcularPV(forcar = false) {
+            if (isMasterReadOnly) return;
             if (forcar) {
                 manualFlags.pv = false;
                 localStorage.removeItem('manual_pv');
@@ -573,6 +759,7 @@
         }
 
         function recalcularSAN(forcar = false) {
+            if (isMasterReadOnly) return;
             if (forcar) {
                 manualFlags.san = false;
                 localStorage.removeItem('manual_san');
@@ -588,6 +775,7 @@
         }
 
         function recalcularCA(forcar = false) {
+            if (isMasterReadOnly) return;
             if (forcar) {
                 manualFlags.ca = false;
                 localStorage.removeItem('manual_ca');
@@ -618,6 +806,7 @@
             recalcularPV();
             recalcularSAN();
             recalcularCA();
+            atualizarResumoMoedas();
 
             SKILLS.forEach(skill => {
                 const trEl = document.getElementById(`per-${skill.id}-tr`);
@@ -667,19 +856,20 @@
             card.id = id;
             card.innerHTML = `
                 <div class="flex justify-between gap-2">
-                    <input type="text" placeholder="Nome da Habilidade (Ex: Adagas de Papel)" value="${nome}" class="input-dark p-1.5 rounded text-xs font-bold text-amber-300 w-1/2 hab-nome" oninput="salvarEstadoGeral()">
-                    <input type="text" placeholder="Custo/Tipo (Ex: 15% REE - Ação)" value="${custo}" class="input-dark p-1.5 rounded text-xs text-amber-200 w-1/2 hab-custo" oninput="salvarEstadoGeral()">
-                    <button type="button" onclick="document.getElementById('${id}').remove(); salvarEstadoGeral();" class="text-red-400 hover:text-red-200 text-xs px-2" data-html2canvas-ignore="true" title="Excluir Habilidade">
+                    <input type="text" placeholder="Nome da Habilidade (Ex: Adagas de Papel)" value="${escapeHtml(nome)}" class="input-dark p-1.5 rounded text-xs font-bold text-amber-300 w-1/2 hab-nome" oninput="salvarEstadoGeral()">
+                    <input type="text" placeholder="Custo/Tipo (Ex: 15% REE - Ação)" value="${escapeHtml(custo)}" class="input-dark p-1.5 rounded text-xs text-amber-200 w-1/2 hab-custo" oninput="salvarEstadoGeral()">
+                    <button type="button" onclick="if(!isMasterReadOnly){document.getElementById('${id}').remove(); salvarEstadoGeral();}" class="text-red-400 hover:text-red-200 text-xs px-2 ${isMasterReadOnly ? 'hidden' : ''}" data-html2canvas-ignore="true" title="Excluir Habilidade">
                         <i class="fa-solid fa-trash"></i>
                     </button>
                 </div>
-                <textarea placeholder="Descrição do efeito, dano ou bônus..." class="input-dark p-1.5 rounded text-xs hab-desc" rows="2" oninput="salvarEstadoGeral()">${desc}</textarea>
+                <textarea placeholder="Descrição do efeito, dano ou bônus..." class="input-dark p-1.5 rounded text-xs hab-desc" rows="2" oninput="salvarEstadoGeral()">${escapeHtml(desc)}</textarea>
             `;
             container.appendChild(card);
             if (!skipSave) salvarEstadoGeral();
         }
 
         function carregarImagemLocal(event) {
+            if (isMasterReadOnly) return;
             const file = event.target.files[0];
             if (!file) return;
             const reader = new FileReader();
@@ -738,7 +928,9 @@
             const camposTexto = [
                 'char-personagem', 'char-player', 'char-caminho', 'char-sequencia', 'char-atuacao',
                 'vida-atual', 'sanidade-atual', 'ca-equip', 'ree-atual', 'corrupcao-val',
-                'traumas-text', 'aparencia-url', 'aparencia-base64', 'aparencia-desc',
+                'traumas-text', 'dinheiro-pence', 'dinheiro-solis', 'dinheiro-libras',
+                'char-profissao', 'char-salario', 'char-endereco',
+                'aparencia-url', 'aparencia-base64', 'aparencia-desc',
                 'historia-text', 'pertences-text', 'notas-text'
             ];
             const temTexto = camposTexto.some(id => ((d[id] ?? '').toString().trim() !== ''));
@@ -776,11 +968,11 @@
             isApplyingCloudData = false;
         }
 
-        function aplicarDadosFicha(data) {
+        function aplicarDadosFicha(data, persistLocal = true) {
             isApplyingCloudData = true;
             if (data.manualFlags) {
                 manualFlags = data.manualFlags;
-                Object.keys(manualFlags).forEach(k => localStorage.setItem('manual_' + k, manualFlags[k]));
+                if (persistLocal) Object.keys(manualFlags).forEach(k => localStorage.setItem('manual_' + k, manualFlags[k]));
             }
 
             Object.keys(data).forEach(id => {
@@ -789,10 +981,10 @@
                 if (el) {
                     if (el.type === 'checkbox') {
                         el.checked = Boolean(data[id]);
-                        localStorage.setItem('ficha_lotm_' + id, el.checked);
+                        if (persistLocal) localStorage.setItem('ficha_lotm_' + id, el.checked);
                     } else {
                         el.value = data[id] ?? '';
-                        localStorage.setItem('ficha_lotm_' + id, el.value);
+                        if (persistLocal) localStorage.setItem('ficha_lotm_' + id, el.value);
                     }
                 }
             });
@@ -803,7 +995,7 @@
                 if (data.habilidadesList && Array.isArray(data.habilidadesList)) {
                     data.habilidadesList.forEach(h => adicionarHabilidade(h.nome, h.custo, h.desc, true));
                 }
-                localStorage.setItem('ficha_lotm_habilidadesList', JSON.stringify(data.habilidadesList || []));
+                if (persistLocal) localStorage.setItem('ficha_lotm_habilidadesList', JSON.stringify(data.habilidadesList || []));
             }
 
             updateImagePreview();
@@ -812,7 +1004,7 @@
         }
 
         function salvarEstadoGeral() {
-            if (isApplyingCloudData) return;
+            if (isApplyingCloudData || isMasterReadOnly) return;
             const data = obterDadosFicha();
             Object.keys(data).forEach(k => {
                 if (typeof data[k] === 'object') {
@@ -822,7 +1014,7 @@
                 }
             });
 
-            if (window.firebaseCloud && window.firebaseCloud.currentUser) {
+            if (window.firebaseCloud && window.firebaseCloud.currentUser && !window.firebaseCloud.isMaster) {
                 atualizarStatusNuvem('Salvando na nuvem...', 'text-amber-300');
                 clearTimeout(cloudSyncTimer);
                 cloudSyncTimer = setTimeout(() => {
@@ -961,6 +1153,42 @@
             }).join('');
             sheet.appendChild(criarBlocoPdf('<i class="fa-solid fa-list-check mr-1"></i> Perícias (✓ = Treinada +2)', `<div class="grid grid-cols-2 gap-1.5">${skillRows}</div>`));
 
+            const totalLibras = calcularTotalEmLibras(data['dinheiro-pence'], data['dinheiro-solis'], data['dinheiro-libras']);
+            sheet.appendChild(criarBlocoPdf('<i class="fa-solid fa-coins mr-1"></i> Finanças & Vida Civil', `
+                <div class="grid grid-cols-4 gap-2 text-center text-xs mb-2">
+                    <div class="bg-black/40 p-2 rounded border border-[#4a3a20]/60">
+                        <div class="text-[10px] uppercase text-amber-300">Pence</div>
+                        <div class="font-bold text-[#fceabb]">${val('dinheiro-pence', '0')}</div>
+                    </div>
+                    <div class="bg-black/40 p-2 rounded border border-[#4a3a20]/60">
+                        <div class="text-[10px] uppercase text-amber-300">Solis</div>
+                        <div class="font-bold text-[#fceabb]">${val('dinheiro-solis', '0')}</div>
+                    </div>
+                    <div class="bg-black/40 p-2 rounded border border-[#4a3a20]/60">
+                        <div class="text-[10px] uppercase text-yellow-300">Libras</div>
+                        <div class="font-bold text-[#fceabb]">${val('dinheiro-libras', '0')}</div>
+                    </div>
+                    <div class="bg-black/40 p-2 rounded border border-[#4a3a20]/60">
+                        <div class="text-[10px] uppercase text-[#a88d58]">Total aprox.</div>
+                        <div class="font-bold text-amber-300">£${totalLibras.toFixed(2)}</div>
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-2 text-xs">
+                    <div class="bg-black/40 p-2 rounded border border-[#4a3a20]/60">
+                        <span class="text-[10px] uppercase text-[#a88d58] block">Profissão</span>
+                        <strong>${val('char-profissao')}</strong>
+                    </div>
+                    <div class="bg-black/40 p-2 rounded border border-[#4a3a20]/60">
+                        <span class="text-[10px] uppercase text-[#a88d58] block">Salário / Renda</span>
+                        <strong>${val('char-salario')}</strong>
+                    </div>
+                    <div class="bg-black/40 p-2 rounded border border-[#4a3a20]/60 col-span-2">
+                        <span class="text-[10px] uppercase text-[#a88d58] block">Endereço</span>
+                        <strong>${val('char-endereco')}</strong>
+                    </div>
+                </div>
+            `, 'pdf-page-start'));
+
             const habs = Array.isArray(data.habilidadesList) ? data.habilidadesList : [];
             const habHtml = habs.length > 0
                 ? habs.map(h => `
@@ -973,7 +1201,7 @@
                     </div>
                 `).join('')
                 : '<div class="text-xs text-gray-400 italic">Nenhuma habilidade registada.</div>';
-            sheet.appendChild(criarBlocoPdf('<i class="fa-solid fa-scroll mr-1"></i> Habilidades de Sequência', habHtml, 'pdf-page-start'));
+            sheet.appendChild(criarBlocoPdf('<i class="fa-solid fa-scroll mr-1"></i> Habilidades de Sequência', habHtml));
 
             sheet.appendChild(criarBlocoPdf('<i class="fa-solid fa-biohazard mr-1 text-red-400"></i> Perda de Controle & Corrupção', `
                 <div class="grid grid-cols-3 gap-2 text-xs">
@@ -1088,7 +1316,7 @@
         });
 
         document.addEventListener('visibilitychange', () => {
-            if (document.visibilityState === 'hidden' && window.firebaseCloud?.currentUser) {
+            if (document.visibilityState === 'hidden' && window.firebaseCloud?.currentUser && !window.firebaseCloud?.isMaster && !isMasterReadOnly) {
                 clearTimeout(cloudSyncTimer);
                 salvarNaNuvem();
             }
@@ -1171,8 +1399,20 @@
                 return;
             }
 
-            if (authMode === 'login' && temConteudoLocal()) {
-                const confirmar = window.confirm('O conteúdo na ficha será apagado. Deseja Prosseguir?');
+            const isMasterAttempt = rawUser === 'master';
+            if (isMasterAttempt && authMode === 'register') {
+                errEl.textContent = 'O username "master" é reservado para o Mestre.';
+                errEl.classList.remove('hidden');
+                return;
+            }
+            if (isMasterAttempt && password !== 'master') {
+                errEl.textContent = 'Senha do Mestre incorreta.';
+                errEl.classList.remove('hidden');
+                return;
+            }
+
+            if (authMode === 'login' && !isMasterAttempt && temConteudoLocal()) {
+                const confirmar = window.confirm('O conteúdo na ficha será apagado. Deseja Proseeguir?');
                 if (!confirmar) return;
                 limparFichaLocal();
             }
@@ -1197,8 +1437,57 @@
             }
         }
 
+        async function carregarListaJogadoresMestre() {
+            const listEl = document.getElementById('master-players-list');
+            if (!listEl || !window.firebaseCloud?.listAllSheets) return;
+            listEl.innerHTML = '<div class="text-xs text-[#a88d58] italic">Carregando fichas...</div>';
+
+            try {
+                const sheets = await window.firebaseCloud.listAllSheets();
+                masterPlayersCache = sheets.filter(s => s.username !== 'master');
+
+                if (masterPlayersCache.length === 0) {
+                    listEl.innerHTML = '<div class="text-xs text-gray-400 italic">Nenhuma ficha de jogador encontrada no Firestore.</div>';
+                    return;
+                }
+
+                listEl.innerHTML = masterPlayersCache.map((item, idx) => {
+                    const d = item.data || {};
+                    const personagem = escapeHtml(d['char-personagem'] || 'Sem nome');
+                    const seq = escapeHtml(d['char-sequencia'] || 'Sequência não informada');
+                    const pv = escapeHtml(d['vida-atual'] || d['vida-total'] || '—');
+                    const san = escapeHtml(d['sanidade-atual'] || d['sanidade-total'] || '—');
+                    return `
+                        <div class="input-dark p-3.5 rounded border border-[#9a783e]/60 flex items-center justify-between gap-3">
+                            <div class="min-w-0">
+                                <div class="text-xs font-bold text-amber-300 truncate">@${escapeHtml(item.username || item.id)}</div>
+                                <div class="text-sm font-bold text-[#fceabb] truncate">${personagem}</div>
+                                <div class="text-[11px] text-[#a88d58] truncate">${seq} • PV ${pv} • SAN ${san}</div>
+                            </div>
+                            <button type="button" onclick="abrirFichaJogadorMestre(${idx})" class="btn-stepper px-3 py-1.5 rounded text-xs font-bold shrink-0">
+                                <i class="fa-solid fa-folder-open mr-1"></i> Abrir
+                            </button>
+                        </div>
+                    `;
+                }).join('');
+            } catch (e) {
+                listEl.innerHTML = '<div class="text-xs text-red-400">Erro ao listar fichas. Verifique as regras de leitura do Mestre no Firestore.</div>';
+            }
+        }
+
+        function abrirFichaJogadorMestre(idx) {
+            const item = masterPlayersCache[idx];
+            if (!item) return;
+            aplicarDadosFicha(item.data || {}, false);
+            ativarModoSomenteLeituraMestre(true, `@${item.username || item.id}`);
+            document.querySelectorAll('.tab-content').forEach(c => c.classList.add('hidden'));
+            document.querySelectorAll('.tab-btn').forEach(t => t.classList.remove('active'));
+            document.getElementById('tab-atributos').classList.remove('hidden');
+            document.querySelector('.tab-btn')?.classList.add('active');
+        }
+
         async function salvarNaNuvem() {
-            if (!window.firebaseCloud || !window.firebaseCloud.currentUser) return;
+            if (!window.firebaseCloud || !window.firebaseCloud.currentUser || window.firebaseCloud.isMaster || isMasterReadOnly) return;
             try {
                 const data = obterDadosFicha();
                 const bytes = new Blob([JSON.stringify(data)]).size;
@@ -1218,6 +1507,7 @@
             if (!window.firebaseCloud) return;
             clearTimeout(cloudSyncTimer);
             isSigningOut = true;
+            ativarModoSomenteLeituraMestre(false);
             await window.firebaseCloud.logout();
             limparFichaLocal();
             isSigningOut = false;
@@ -1238,7 +1528,9 @@
             getFirestore,
             doc,
             getDoc,
-            setDoc
+            setDoc,
+            collection,
+            getDocs
         } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
 
         const firebaseConfig = {
@@ -1254,6 +1546,7 @@
         const auth = getAuth(app);
         const db = getFirestore(app);
         const DOMAIN = "ficha-lotm.app";
+        const MASTER_INTERNAL_PASS = "master_lotm_2026";
 
         function usernameToEmail(username) {
             return `${username}@${DOMAIN}`;
@@ -1266,10 +1559,12 @@
         window.firebaseCloud = {
             currentUser: null,
             username: "",
+            isMaster: false,
             async authenticate(mode, username, password) {
                 const email = usernameToEmail(username);
+                const authPass = (username === "master" && password === "master") ? MASTER_INTERNAL_PASS : password;
                 if (mode === "register") {
-                    const cred = await createUserWithEmailAndPassword(auth, email, password);
+                    const cred = await createUserWithEmailAndPassword(auth, email, authPass);
                     const localData = obterDadosFicha();
                     await setDoc(doc(db, "fichas", cred.user.uid), {
                         username,
@@ -1277,16 +1572,20 @@
                         updatedAt: new Date().toISOString()
                     });
                 } else {
-                    await signInWithEmailAndPassword(auth, email, password);
+                    await signInWithEmailAndPassword(auth, email, authPass);
                 }
             },
             async saveSheet(data) {
-                if (!this.currentUser) return;
+                if (!this.currentUser || this.isMaster) return;
                 await setDoc(doc(db, "fichas", this.currentUser.uid), {
                     username: this.username,
                     data,
                     updatedAt: new Date().toISOString()
                 }, { merge: true });
+            },
+            async listAllSheets() {
+                const snap = await getDocs(collection(db, "fichas"));
+                return snap.docs.map(d => ({ id: d.id, ...d.data() }));
             },
             async logout() {
                 await signOut(auth);
@@ -1296,26 +1595,39 @@
         onAuthStateChanged(auth, async (user) => {
             const btnAuth = document.getElementById("btn-abrir-auth");
             const btnLogout = document.getElementById("btn-sair-conta");
+            const tabMestre = document.getElementById("tab-btn-mestre");
 
             if (user) {
+                const uname = emailToUsername(user.email);
+                const isMaster = uname === "master";
                 window.firebaseCloud.currentUser = user;
-                window.firebaseCloud.username = emailToUsername(user.email);
+                window.firebaseCloud.username = uname;
+                window.firebaseCloud.isMaster = isMaster;
 
                 btnAuth.classList.add("hidden");
                 btnLogout.classList.remove("hidden");
                 btnLogout.classList.add("flex");
 
-                atualizarStatusNuvem(`Carregando (${window.firebaseCloud.username})...`, "text-amber-300");
+                if (isMaster) {
+                    tabMestre.classList.remove("hidden");
+                    atualizarStatusNuvem("Mestre (Somente Leitura)", "text-amber-300");
+                    voltarPainelMestre();
+                    return;
+                }
+
+                tabMestre.classList.add("hidden");
+                ativarModoSomenteLeituraMestre(false);
+                atualizarStatusNuvem(`Carregando (${uname})...`, "text-amber-300");
 
                 try {
                     const snap = await getDoc(doc(db, "fichas", user.uid));
                     if (snap.exists() && snap.data().data) {
-                        aplicarDadosFicha(snap.data().data);
-                        atualizarStatusNuvem(`Salvo na nuvem (${window.firebaseCloud.username})`, "text-emerald-300");
+                        aplicarDadosFicha(snap.data().data, true);
+                        atualizarStatusNuvem(`Salvo na nuvem (${uname})`, "text-emerald-300");
                     } else {
                         limparFichaLocal();
                         await window.firebaseCloud.saveSheet(obterDadosFicha());
-                        atualizarStatusNuvem(`Salvo na nuvem (${window.firebaseCloud.username})`, "text-emerald-300");
+                        atualizarStatusNuvem(`Salvo na nuvem (${uname})`, "text-emerald-300");
                     }
                 } catch (e) {
                     const motivo = e?.code === "permission-denied" ? "Sem permissão (regras Firestore)" : "Erro ao carregar nuvem";
@@ -1324,18 +1636,18 @@
             } else {
                 window.firebaseCloud.currentUser = null;
                 window.firebaseCloud.username = "";
+                window.firebaseCloud.isMaster = false;
 
                 btnAuth.classList.remove("hidden");
                 btnLogout.classList.add("hidden");
                 btnLogout.classList.remove("flex");
-
-                if (!isSigningOut) {
-                    atualizarStatusNuvem("Modo Local", "text-[#a88d58]");
-                } else {
-                    atualizarStatusNuvem("Modo Local", "text-[#a88d58]");
-                }
+                tabMestre.classList.add("hidden");
+                ativarModoSomenteLeituraMestre(false);
+                atualizarStatusNuvem("Modo Local", "text-[#a88d58]");
             }
         });
     </script>
 </body>
 </html>
+
+```
