@@ -111,15 +111,19 @@
         .readonly-sheet select {
             pointer-events: none;
             opacity: 0.92;
+            user-select: none;
+        }
+        .readonly-sheet button:not(.master-keep) {
+            display: none !important;
         }
     </style>
 </head>
 <body class="min-h-screen p-2 md:p-6">
 
-    <!-- Modal de Conta (começa hidden para não piscar na tela de quem já está logado) -->
+    <!-- Modal de Conta -->
     <div id="auth-modal" class="hidden fixed inset-0 z-50 bg-black/90 backdrop-blur-sm flex items-center justify-center p-4">
         <div class="bg-dark-card rounded-lg max-w-md w-full p-6 relative border border-[#9a783e]">
-            <button type="button" id="btn-fechar-auth" onclick="fecharModalAuth()" class="hidden absolute top-3 right-3 text-[#a88d58] hover:text-white text-lg">
+            <button type="button" id="btn-fechar-auth" onclick="fecharModalAuth()" class="master-keep hidden absolute top-3 right-3 text-[#a88d58] hover:text-white text-lg">
                 <i class="fa-solid fa-xmark"></i>
             </button>
             <h2 class="cinzel text-xl font-bold gold-gradient-text uppercase text-center mb-1">
@@ -130,10 +134,10 @@
             </p>
 
             <div class="flex border-b border-[#4a3a20] mb-4">
-                <button type="button" id="auth-tab-register" onclick="setAuthMode('register')" class="flex-1 py-2 text-xs font-bold uppercase text-[#fceabb] border-b-2 border-[#d4af37]">
+                <button type="button" id="auth-tab-register" onclick="setAuthMode('register')" class="master-keep flex-1 py-2 text-xs font-bold uppercase text-[#fceabb] border-b-2 border-[#d4af37]">
                     Criar Conta
                 </button>
-                <button type="button" id="auth-tab-login" onclick="setAuthMode('login')" class="flex-1 py-2 text-xs font-bold uppercase text-[#8a7350] border-b-2 border-transparent">
+                <button type="button" id="auth-tab-login" onclick="setAuthMode('login')" class="master-keep flex-1 py-2 text-xs font-bold uppercase text-[#8a7350] border-b-2 border-transparent">
                     Entrar
                 </button>
             </div>
@@ -149,13 +153,13 @@
                     <input type="password" id="auth-password" required minlength="6" autocomplete="current-password" class="input-dark w-full p-2.5 rounded text-sm" placeholder="Mínimo 6 caracteres">
                 </div>
                 <p id="auth-error" class="text-xs text-red-400 hidden"></p>
-                <button type="submit" id="auth-submit-btn" class="btn-stepper w-full py-2.5 rounded text-sm font-bold uppercase">
+                <button type="submit" id="auth-submit-btn" class="master-keep btn-stepper w-full py-2.5 rounded text-sm font-bold uppercase">
                     Criar Conta
                 </button>
             </form>
 
             <div class="mt-4 pt-3 border-t border-[#4a3a20]">
-                <button type="button" onclick="entrarComoConvidado()" class="w-full py-2.5 rounded text-xs font-bold uppercase bg-black/60 border border-[#6e552d] text-[#dcd0bf] hover:border-[#d4af37] hover:text-[#fceabb] transition">
+                <button type="button" onclick="entrarComoConvidado()" class="master-keep w-full py-2.5 rounded text-xs font-bold uppercase bg-black/60 border border-[#6e552d] text-[#dcd0bf] hover:border-[#d4af37] hover:text-[#fceabb] transition">
                     <i class="fa-solid fa-user-secret mr-1.5"></i> Continuar como Convidado (Apenas Local)
                 </button>
             </div>
@@ -165,12 +169,12 @@
     <div id="ficha-container" class="max-w-5xl mx-auto bg-dark-card rounded-lg p-4 md:p-8 relative">
         
         <!-- Banner de Somente Leitura do Mestre -->
-        <div id="master-readonly-banner" class="hidden mb-4 p-3 rounded border border-amber-500/80 bg-amber-950/50 flex flex-wrap items-center justify-between gap-2 text-xs">
+        <div id="master-readonly-banner" class="hidden mb-4 p-3 rounded border border-amber-500/80 bg-amber-950/50 flex-wrap items-center justify-between gap-2 text-xs">
             <div class="text-amber-200 font-bold">
                 <i class="fa-solid fa-eye mr-1.5 text-amber-400"></i>
                 Modo Mestre (Somente Leitura): visualizando <span id="master-viewing-name" class="text-white underline"></span>
             </div>
-            <button type="button" onclick="voltarPainelMestre()" class="btn-stepper px-3 py-1.5 rounded font-bold">
+            <button type="button" onclick="voltarPainelMestre()" class="master-keep btn-stepper px-3 py-1.5 rounded font-bold">
                 <i class="fa-solid fa-arrow-left mr-1"></i> Voltar ao Painel do Mestre
             </button>
         </div>
@@ -181,10 +185,10 @@
                 <span id="cloud-status" class="px-2.5 py-1 rounded bg-black/50 border border-[#4a3a20] text-[#a88d58] flex items-center">
                     <i class="fa-solid fa-spinner fa-spin mr-1.5"></i> Verificando sessão...
                 </span>
-                <button type="button" id="btn-abrir-auth" onclick="abrirModalAuth('register')" class="hidden btn-stepper px-3 py-1.5 rounded font-bold items-center border-amber-600/70">
+                <button type="button" id="btn-abrir-auth" onclick="abrirModalAuth('register')" class="master-keep hidden btn-stepper px-3 py-1.5 rounded font-bold items-center border-amber-600/70">
                     <i class="fa-solid fa-user mr-1.5 text-amber-300"></i> Entrar / Criar Conta
                 </button>
-                <button type="button" id="btn-sair-conta" onclick="sairConta()" class="btn-stepper px-3 py-1.5 rounded font-bold hidden items-center border-gray-600">
+                <button type="button" id="btn-sair-conta" onclick="sairConta()" class="master-keep btn-stepper px-3 py-1.5 rounded font-bold hidden items-center border-gray-600">
                     <i class="fa-solid fa-right-from-bracket mr-1.5"></i> Sair
                 </button>
             </div>
@@ -292,22 +296,22 @@
 
         <!-- Abas Principais -->
         <div class="flex border-b border-[#4a3a20] mb-6 overflow-x-auto">
-            <button class="tab-btn active px-4 py-2 text-xs md:text-sm font-bold uppercase rounded-t tracking-wider whitespace-nowrap" onclick="switchTab(event, 'tab-atributos')">
+            <button type="button" class="master-keep tab-btn active px-4 py-2 text-xs md:text-sm font-bold uppercase rounded-t tracking-wider whitespace-nowrap" onclick="switchTab(event, 'tab-atributos')">
                 <i class="fa-solid fa-shield-halved mr-1"></i> Atributos e Perícias
             </button>
-            <button class="tab-btn px-4 py-2 text-xs md:text-sm font-bold uppercase rounded-t tracking-wider whitespace-nowrap" onclick="switchTab(event, 'tab-habilidades')">
+            <button type="button" class="master-keep tab-btn px-4 py-2 text-xs md:text-sm font-bold uppercase rounded-t tracking-wider whitespace-nowrap" onclick="switchTab(event, 'tab-habilidades')">
                 <i class="fa-solid fa-wand-magic-sparkles mr-1"></i> Habilidades Beyonder
             </button>
-            <button class="tab-btn px-4 py-2 text-xs md:text-sm font-bold uppercase rounded-t tracking-wider whitespace-nowrap" onclick="switchTab(event, 'tab-financas')">
+            <button type="button" class="master-keep tab-btn px-4 py-2 text-xs md:text-sm font-bold uppercase rounded-t tracking-wider whitespace-nowrap" onclick="switchTab(event, 'tab-financas')">
                 <i class="fa-solid fa-coins mr-1"></i> Finanças & Vida Civil
             </button>
-            <button class="tab-btn px-4 py-2 text-xs md:text-sm font-bold uppercase rounded-t tracking-wider whitespace-nowrap" onclick="switchTab(event, 'tab-aparencia-historia')">
+            <button type="button" class="master-keep tab-btn px-4 py-2 text-xs md:text-sm font-bold uppercase rounded-t tracking-wider whitespace-nowrap" onclick="switchTab(event, 'tab-aparencia-historia')">
                 <i class="fa-solid fa-user-gear mr-1"></i> Aparência & História
             </button>
-            <button class="tab-btn px-4 py-2 text-xs md:text-sm font-bold uppercase rounded-t tracking-wider whitespace-nowrap" onclick="switchTab(event, 'tab-inventario-anotacoes')">
+            <button type="button" class="master-keep tab-btn px-4 py-2 text-xs md:text-sm font-bold uppercase rounded-t tracking-wider whitespace-nowrap" onclick="switchTab(event, 'tab-inventario-anotacoes')">
                 <i class="fa-solid fa-suitcase mr-1"></i> Inventário & Anotações
             </button>
-            <button id="tab-btn-mestre" class="tab-btn hidden px-4 py-2 text-xs md:text-sm font-bold uppercase rounded-t tracking-wider whitespace-nowrap text-amber-300" onclick="switchTab(event, 'tab-mestre')">
+            <button type="button" id="tab-btn-mestre" class="master-keep tab-btn hidden px-4 py-2 text-xs md:text-sm font-bold uppercase rounded-t tracking-wider whitespace-nowrap text-amber-300" onclick="switchTab(event, 'tab-mestre')">
                 <i class="fa-solid fa-crown mr-1"></i> Mestre
             </button>
         </div>
@@ -327,7 +331,7 @@
                         <span id="mod-for" class="text-[11px] font-bold text-amber-300 block">Mod: +0</span>
                     </div>
 
-                    <div class="input-dark p-2 rounded border attr-AGI text-center">
+                    <div class="input-dark p-2 rounded border attr-DES text-center">
                         <span class="attr-badge px-2 py-0.5 rounded text-[10px] font-bold border block mb-1">DES</span>
                         <div class="flex justify-center items-center space-x-1 mb-1">
                             <button type="button" class="btn-stepper w-6 h-6 rounded text-xs font-bold" onclick="changeValue('attr-des-val', -1)">-</button>
@@ -374,7 +378,7 @@
                     <h2 class="cinzel text-sm font-bold text-[#d4af37] uppercase"><i class="fa-solid fa-list-check mr-1"></i> Perícias</h2>
                     <span class="text-[10px] text-gray-400 italic">Treinada = +2 nos testes</span>
                 </div>
-                <div id="skills-container" class="grid grid-cols-1 md:grid-cols-2 gap-2 text-xs"></div>
+                <div id="skills-container" class="space-y-4 text-xs"></div>
             </div>
         </div>
 
@@ -539,7 +543,7 @@
                     </h2>
                     <p class="text-xs text-[#a88d58]">Abrir abre em modo somente leitura. Apagar remove a ficha do Firestore na hora.</p>
                 </div>
-                <button type="button" onclick="carregarListaJogadoresMestre()" class="btn-stepper px-3 py-1.5 rounded text-xs font-bold">
+                <button type="button" onclick="carregarListaJogadoresMestre()" class="master-keep btn-stepper px-3 py-1.5 rounded text-xs font-bold">
                     <i class="fa-solid fa-rotate-right mr-1"></i> Atualizar Lista
                 </button>
             </div>
@@ -604,7 +608,7 @@
         function switchTab(evt, tabId) {
             document.querySelectorAll('.tab-content').forEach(c => c.classList.add('hidden'));
             document.querySelectorAll('.tab-btn').forEach(t => t.classList.remove('active'));
-            document.getElementById(tabId).classList.remove('hidden');
+            document.getElementById(tabId)?.classList.remove('hidden');
             if (evt && evt.currentTarget) evt.currentTarget.classList.add('active');
             if (tabId === 'tab-mestre' && window.firebaseCloud?.isMaster) {
                 carregarListaJogadoresMestre();
@@ -617,32 +621,43 @@
             const banner = document.getElementById('master-readonly-banner');
             const nameEl = document.getElementById('master-viewing-name');
 
-            if (ativo) {
-                container.classList.add('readonly-sheet');
-                banner.classList.remove('hidden');
-                banner.classList.add('flex');
-                if (nameEl) nameEl.textContent = rotulo;
-                container.querySelectorAll('#tab-habilidades button, #tab-aparencia-historia button, .status-grid button, .attr-grid button').forEach(btn => {
-                    btn.classList.add('hidden');
-                });
-            } else {
-                container.classList.remove('readonly-sheet');
-                banner.classList.add('hidden');
-                banner.classList.remove('flex');
-                container.querySelectorAll('#tab-habilidades button, #tab-aparencia-historia button, .status-grid button, .attr-grid button').forEach(btn => {
-                    btn.classList.remove('hidden');
-                });
-                if (!window.firebaseCloud?.isMaster) {
-                    document.getElementById('tab-btn-mestre')?.classList.add('hidden');
+            if (!container) return;
+
+            container.classList.toggle('readonly-sheet', ativo);
+            if (banner) {
+                banner.classList.toggle('hidden', !ativo);
+                banner.classList.toggle('flex', ativo);
+            }
+            if (nameEl) nameEl.textContent = rotulo;
+
+            container.querySelectorAll('input, textarea, select').forEach(el => {
+                if (el.type === 'file') return;
+                el.disabled = ativo;
+            });
+
+            container.querySelectorAll('button').forEach(btn => {
+                const isAllowed =
+                    btn.classList.contains('master-keep') ||
+                    btn.id === 'btn-sair-conta' ||
+                    btn.id === 'btn-abrir-auth' ||
+                    Boolean(btn.closest('#master-readonly-banner'));
+                if (!isAllowed) {
+                    btn.disabled = ativo;
+                    btn.classList.toggle('hidden', ativo);
                 }
+            });
+
+            if (!ativo && !window.firebaseCloud?.isMaster) {
+                document.getElementById('tab-btn-mestre')?.classList.add('hidden');
             }
         }
 
         function voltarPainelMestre() {
+            ativarModoSomenteLeituraMestre(false);
             const tabBtn = document.getElementById('tab-btn-mestre');
             document.querySelectorAll('.tab-content').forEach(c => c.classList.add('hidden'));
             document.querySelectorAll('.tab-btn').forEach(t => t.classList.remove('active'));
-            document.getElementById('tab-mestre').classList.remove('hidden');
+            document.getElementById('tab-mestre')?.classList.remove('hidden');
             tabBtn?.classList.add('active');
             carregarListaJogadoresMestre();
         }
@@ -653,7 +668,7 @@
             if (!el) return;
             el.value = (parseInt(el.value, 10) || 0) + delta;
             calcularTudo();
-            el.dispatchEvent(new Event('input'));
+            salvarEstadoGeral();
         }
 
         function getMod(val) {
@@ -696,7 +711,7 @@
                 localStorage.removeItem('manual_pv');
             }
             if (!manualFlags.pv) {
-                const modVig = getMod(parseInt(document.getElementById('attr-vig-val').value, 10) || 10);
+                const modVig = getMod(parseInt(document.getElementById('attr-vig-val')?.value, 10) || 10);
                 const pvTotal = 12 + modVig;
                 const elTotal = document.getElementById('vida-total');
                 const elAtual = document.getElementById('vida-atual');
@@ -712,7 +727,7 @@
                 localStorage.removeItem('manual_san');
             }
             if (!manualFlags.san) {
-                const modPre = getMod(parseInt(document.getElementById('attr-pre-val').value, 10) || 10);
+                const modPre = getMod(parseInt(document.getElementById('attr-pre-val')?.value, 10) || 10);
                 const sanTotal = 10 + modPre;
                 const elTotal = document.getElementById('sanidade-total');
                 const elAtual = document.getElementById('sanidade-atual');
@@ -728,27 +743,39 @@
                 localStorage.removeItem('manual_ca');
             }
             if (!manualFlags.ca) {
-                const modAgi = getMod(parseInt(document.getElementById('attr-agi-val').value, 10) || 10);
-                const equip = parseInt(document.getElementById('ca-equip').value, 10) || 0;
+                const modDes = getMod(parseInt(document.getElementById('attr-des-val')?.value, 10) || 10);
+                const equip = parseInt(document.getElementById('ca-equip')?.value, 10) || 0;
                 const elCA = document.getElementById('ca-val');
-                if (elCA) elCA.value = 10 + modAgi + equip;
+                if (elCA) elCA.value = 10 + modDes + equip;
             }
         }
 
         function calcularTudo() {
-            const mods = {
-                FOR: getMod(document.getElementById('attr-for-val').value),
-                AGI: getMod(document.getElementById('attr-agi-val').value),
-                INT: getMod(document.getElementById('attr-int-val').value),
-                PRE: getMod(document.getElementById('attr-pre-val').value),
-                VIG: getMod(document.getElementById('attr-vig-val').value)
+            const getAttrVal = (id) => {
+                const el = document.getElementById(id);
+                if (!el || el.value === '') return 10;
+                const n = parseInt(el.value, 10);
+                return Number.isNaN(n) ? 10 : n;
             };
 
-            document.getElementById('mod-for').innerText = `Mod: ${formatMod(mods.FOR)}`;
-            document.getElementById('mod-agi').innerText = `Mod: ${formatMod(mods.AGI)}`;
-            document.getElementById('mod-int').innerText = `Mod: ${formatMod(mods.INT)}`;
-            document.getElementById('mod-pre').innerText = `Mod: ${formatMod(mods.PRE)}`;
-            document.getElementById('mod-vig').innerText = `Mod: ${formatMod(mods.VIG)}`;
+            const mods = {
+                FOR: getMod(getAttrVal('attr-for-val')),
+                DES: getMod(getAttrVal('attr-des-val')),
+                INT: getMod(getAttrVal('attr-int-val')),
+                PRE: getMod(getAttrVal('attr-pre-val')),
+                VIG: getMod(getAttrVal('attr-vig-val'))
+            };
+
+            const setModText = (id, mod) => {
+                const el = document.getElementById(id);
+                if (el) el.textContent = `Mod: ${formatMod(mod)}`;
+            };
+
+            setModText('mod-for', mods.FOR);
+            setModText('mod-des', mods.DES);
+            setModText('mod-int', mods.INT);
+            setModText('mod-pre', mods.PRE);
+            setModText('mod-vig', mods.VIG);
 
             recalcularPV();
             recalcularSAN();
@@ -762,7 +789,7 @@
                 if (totalEl) {
                     const bonusTreino = trEl && trEl.checked ? 2 : 0;
                     const outrosBonus = outrosEl ? (parseInt(outrosEl.value, 10) || 0) : 0;
-                    totalEl.innerText = formatMod(mods[skill.attr] + bonusTreino + outrosBonus);
+                    totalEl.textContent = formatMod((mods[skill.attr] ?? 0) + bonusTreino + outrosBonus);
                 }
             });
         }
@@ -797,7 +824,7 @@
                     div.className = 'flex items-center justify-between input-dark p-1.5 rounded gap-1';
                     div.innerHTML = `
                         <div class="flex items-center space-x-1.5 min-w-0">
-                            <input type="checkbox" id="per-${skill.id}-tr" class="accent-amber-500 w-3.5 h-3.5 cursor-pointer" onchange="calcularTudo()">
+                            <input type="checkbox" id="per-${skill.id}-tr" class="accent-amber-500 w-3.5 h-3.5 cursor-pointer" onchange="calcularTudo(); salvarEstadoGeral();">
                             <label for="per-${skill.id}-tr" class="truncate cursor-pointer select-none">
                                 ${skill.name} <span class="text-gray-400 text-[10px]">(${skill.attr})</span>
                             </label>
@@ -956,7 +983,7 @@
             const temTexto = camposTexto.some(id => ((d[id] ?? '').toString().trim() !== ''));
             const temHab = Array.isArray(d.habilidadesList) && d.habilidadesList.some(h => h.nome || h.custo || h.desc);
             const temPericia = SKILLS.some(s => d[`per-${s.id}-tr`] || (parseInt(d[`per-${s.id}-outros`], 10) || 0) !== 0);
-            const temAttr = ['attr-for-val', 'attr-agi-val', 'attr-int-val', 'attr-pre-val', 'attr-vig-val']
+            const temAttr = ['attr-for-val', 'attr-des-val', 'attr-int-val', 'attr-pre-val', 'attr-vig-val']
                 .some(id => (parseInt(d[id], 10) || 10) !== 10);
             return temTexto || temHab || temPericia || temAttr;
         }
@@ -976,7 +1003,7 @@
                 if (!el.id || el.type === 'file') return;
                 if (el.type === 'checkbox') el.checked = false;
                 else if (el.id === 'ree-total') el.value = '100%';
-                else if (['attr-for-val', 'attr-agi-val', 'attr-int-val', 'attr-pre-val', 'attr-vig-val'].includes(el.id)) el.value = '10';
+                else if (['attr-for-val', 'attr-des-val', 'attr-int-val', 'attr-pre-val', 'attr-vig-val'].includes(el.id)) el.value = '10';
                 else el.value = '';
             });
 
@@ -989,22 +1016,32 @@
             isApplyingCloudData = false;
         }
 
-        function aplicarDadosFicha(data, persistLocal = true) {
+        function aplicarDadosFicha(data = {}, persistLocal = true) {
             isApplyingCloudData = true;
-            if (data.manualFlags) {
-                manualFlags = data.manualFlags;
+            const normalized = { ...data };
+
+            // Migração automática de fichas antigas com AGI para DES
+            if (
+                (normalized['attr-des-val'] === undefined || normalized['attr-des-val'] === '') &&
+                normalized['attr-agi-val'] !== undefined
+            ) {
+                normalized['attr-des-val'] = normalized['attr-agi-val'];
+            }
+
+            if (normalized.manualFlags) {
+                manualFlags = normalized.manualFlags;
                 if (persistLocal) Object.keys(manualFlags).forEach(k => localStorage.setItem('manual_' + k, manualFlags[k]));
             }
 
-            Object.keys(data).forEach(id => {
-                if (id === 'manualFlags' || id === 'habilidadesList') return;
+            Object.keys(normalized).forEach(id => {
+                if (id === 'manualFlags' || id === 'habilidadesList' || id === 'attr-agi-val') return;
                 const el = document.getElementById(id);
                 if (el) {
                     if (el.type === 'checkbox') {
-                        el.checked = Boolean(data[id]);
+                        el.checked = Boolean(normalized[id]);
                         if (persistLocal) localStorage.setItem('ficha_lotm_' + id, el.checked);
                     } else {
-                        el.value = data[id] ?? '';
+                        el.value = normalized[id] ?? '';
                         if (persistLocal) localStorage.setItem('ficha_lotm_' + id, el.value);
                     }
                 }
@@ -1013,10 +1050,10 @@
             const container = document.getElementById('habilidades-list');
             if (container) {
                 container.innerHTML = '';
-                if (data.habilidadesList && Array.isArray(data.habilidadesList)) {
-                    data.habilidadesList.forEach(h => adicionarHabilidade(h.nome, h.custo, h.desc, true));
+                if (normalized.habilidadesList && Array.isArray(normalized.habilidadesList)) {
+                    normalized.habilidadesList.forEach(h => adicionarHabilidade(h.nome, h.custo, h.desc, true));
                 }
-                if (persistLocal) localStorage.setItem('ficha_lotm_habilidadesList', JSON.stringify(data.habilidadesList || []));
+                if (persistLocal) localStorage.setItem('ficha_lotm_habilidadesList', JSON.stringify(normalized.habilidadesList || []));
             }
 
             limparAvisoImagem();
@@ -1026,7 +1063,7 @@
         }
 
         function salvarEstadoGeral() {
-            if (isApplyingCloudData || isMasterReadOnly) return;
+            if (isApplyingCloudData || isMasterReadOnly || window.firebaseCloud?.isMaster) return;
             const data = obterDadosFicha();
             Object.keys(data).forEach(k => {
                 if (typeof data[k] === 'object') {
@@ -1063,6 +1100,7 @@
 
         document.addEventListener('input', (e) => {
             if (!e.target.id || e.target.closest('#auth-modal')) return;
+            if (isMasterReadOnly || window.firebaseCloud?.isMaster) return;
             salvarEstadoGeral();
         });
 
@@ -1087,6 +1125,13 @@
                     else el.value = saved;
                 }
             });
+
+            // Migração local de AGI -> DES se DES estiver vazio
+            const desEl = document.getElementById('attr-des-val');
+            const agiSaved = localStorage.getItem('ficha_lotm_attr-agi-val');
+            if (desEl && (desEl.value === '' || localStorage.getItem('ficha_lotm_attr-des-val') === null) && agiSaved !== null) {
+                desEl.value = agiSaved;
+            }
 
             const habSalvas = localStorage.getItem('ficha_lotm_habilidadesList');
             if (habSalvas) {
@@ -1137,12 +1182,12 @@
             const btn = document.getElementById('auth-submit-btn');
 
             if (mode === 'login') {
-                loginTab.className = 'flex-1 py-2 text-xs font-bold uppercase text-[#fceabb] border-b-2 border-[#d4af37]';
-                regTab.className = 'flex-1 py-2 text-xs font-bold uppercase text-[#8a7350] border-b-2 border-transparent';
+                loginTab.className = 'master-keep flex-1 py-2 text-xs font-bold uppercase text-[#fceabb] border-b-2 border-[#d4af37]';
+                regTab.className = 'master-keep flex-1 py-2 text-xs font-bold uppercase text-[#8a7350] border-b-2 border-transparent';
                 btn.textContent = 'Entrar';
             } else {
-                regTab.className = 'flex-1 py-2 text-xs font-bold uppercase text-[#fceabb] border-b-2 border-[#d4af37]';
-                loginTab.className = 'flex-1 py-2 text-xs font-bold uppercase text-[#8a7350] border-b-2 border-transparent';
+                regTab.className = 'master-keep flex-1 py-2 text-xs font-bold uppercase text-[#fceabb] border-b-2 border-[#d4af37]';
+                loginTab.className = 'master-keep flex-1 py-2 text-xs font-bold uppercase text-[#8a7350] border-b-2 border-transparent';
                 btn.textContent = 'Criar Conta';
             }
         }
@@ -1235,10 +1280,10 @@
                                 <div class="text-[11px] text-[#a88d58] truncate">${seq} • PV ${pv} • SAN ${san}</div>
                             </div>
                             <div class="flex items-center gap-1.5 shrink-0">
-                                <button type="button" onclick="abrirFichaJogadorMestre(${idx})" class="btn-stepper px-3 py-1.5 rounded text-xs font-bold">
+                                <button type="button" onclick="abrirFichaJogadorMestre(${idx})" class="master-keep btn-stepper px-3 py-1.5 rounded text-xs font-bold">
                                     <i class="fa-solid fa-folder-open mr-1"></i> Abrir
                                 </button>
-                                <button type="button" onclick="apagarFichaJogadorMestre(${idx})" class="px-2.5 py-1.5 rounded text-xs font-bold bg-red-950/60 border border-red-700/80 text-red-300 hover:bg-red-900/70 transition" title="Apagar ficha do Firestore">
+                                <button type="button" onclick="apagarFichaJogadorMestre(${idx})" class="master-keep px-2.5 py-1.5 rounded text-xs font-bold bg-red-950/60 border border-red-700/80 text-red-300 hover:bg-red-900/70 transition" title="Apagar ficha do Firestore">
                                     <i class="fa-solid fa-trash"></i>
                                 </button>
                             </div>
@@ -1375,7 +1420,7 @@
                 }
             },
             async saveSheet(data) {
-                if (isGuestSession || !this.currentUser || this.isMaster) return;
+                if (isGuestSession || !this.currentUser || this.isMaster || isMasterReadOnly) return;
                 await setDoc(doc(db, "fichas", this.currentUser.uid), {
                     username: this.username,
                     data,
