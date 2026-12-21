@@ -301,11 +301,11 @@
             <button class="tab-btn px-4 py-2 text-xs md:text-sm font-bold uppercase rounded-t tracking-wider whitespace-nowrap" onclick="switchTab(event, 'tab-financas')">
                 <i class="fa-solid fa-coins mr-1"></i> Finanças & Vida Civil
             </button>
-            <button class="tab-btn px-4 py-2 text-xs md:text-sm font-bold uppercase rounded-t tracking-wider whitespace-nowrap" onclick="switchTab(event, 'tab-detalhes')">
-                <i class="fa-solid fa-user-gear mr-1"></i> Aparência & Foto
+            <button class="tab-btn px-4 py-2 text-xs md:text-sm font-bold uppercase rounded-t tracking-wider whitespace-nowrap" onclick="switchTab(event, 'tab-aparencia-historia')">
+                <i class="fa-solid fa-user-gear mr-1"></i> Aparência & História
             </button>
-            <button class="tab-btn px-4 py-2 text-xs md:text-sm font-bold uppercase rounded-t tracking-wider whitespace-nowrap" onclick="switchTab(event, 'tab-anotacoes')">
-                <i class="fa-solid fa-book-open mr-1"></i> História, Pertences & Notas
+            <button class="tab-btn px-4 py-2 text-xs md:text-sm font-bold uppercase rounded-t tracking-wider whitespace-nowrap" onclick="switchTab(event, 'tab-inventario-anotacoes')">
+                <i class="fa-solid fa-suitcase mr-1"></i> Inventário & Anotações
             </button>
             <button id="tab-btn-mestre" class="tab-btn hidden px-4 py-2 text-xs md:text-sm font-bold uppercase rounded-t tracking-wider whitespace-nowrap text-amber-300" onclick="switchTab(event, 'tab-mestre')">
                 <i class="fa-solid fa-crown mr-1"></i> Mestre
@@ -378,7 +378,7 @@
             </div>
         </div>
 
-        <!-- Aba 2: Habilidades Beyonder & Perda de Controle -->
+        <!-- Aba 2: Habilidades Beyonder & Rituais -->
         <div id="tab-habilidades" class="tab-content hidden space-y-5">
             <div>
                 <div class="flex justify-between items-center mb-2">
@@ -390,18 +390,11 @@
                 <div id="habilidades-list" class="space-y-3"></div>
             </div>
 
-            <div class="border-t border-[#9a783e]/30 pt-3">
-                <h2 class="cinzel text-sm font-bold text-red-400 uppercase mb-2"><i class="fa-solid fa-biohazard mr-1.5"></i> Perda de Controle & Corrupção</h2>
-                <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
-                    <div class="input-dark p-2.5 rounded border border-red-900/80">
-                        <label for="corrupcao-val" class="block text-[11px] font-bold text-red-300 uppercase mb-1">Nível de Corrupção (%)</label>
-                        <input type="text" id="corrupcao-val" class="input-dark w-full p-1.5 rounded text-xs text-center font-bold text-red-200" placeholder="0%">
-                    </div>
-                    <div class="input-dark p-2.5 rounded border border-purple-900/80 md:col-span-2">
-                        <label for="traumas-text" class="block text-[11px] font-bold text-purple-300 uppercase mb-1">Traumas Psicológicos & Mutações</label>
-                        <input type="text" id="traumas-text" class="input-dark w-full p-1.5 rounded text-xs" placeholder="Ex: Alucinações leves, fobia de espelhos...">
-                    </div>
-                </div>
+            <div class="border-t border-[#9a783e]/30 pt-4">
+                <label for="rituais-text" class="cinzel block text-sm font-bold text-[#d4af37] uppercase mb-2">
+                    <i class="fa-solid fa-candle-holder mr-1.5"></i> Rituais
+                </label>
+                <textarea id="rituais-text" rows="5" class="input-dark w-full p-3 rounded text-sm" placeholder="Liste rituais conhecidos, ingredientes, preparações, círculos e condições..."></textarea>
             </div>
         </div>
 
@@ -465,54 +458,75 @@
             </div>
         </div>
 
-        <!-- Aba 4: Aparência & Foto Local -->
-        <div id="tab-detalhes" class="tab-content hidden space-y-4">
-            <div>
-                <label class="block text-xs uppercase text-[#a88d58] mb-1 font-bold">Foto do Personagem</label>
-                <div class="flex flex-col md:flex-row gap-2 mb-3">
-                    <button type="button" onclick="document.getElementById('aparencia-file').click()" class="btn-stepper px-3 py-2 rounded text-xs font-bold flex items-center justify-center">
-                        <i class="fa-solid fa-file-image mr-1.5 text-amber-400"></i> Selecionar Foto do Dispositivo
-                    </button>
-                    <input type="file" id="aparencia-file" accept="image/*" class="hidden" onchange="carregarImagemLocal(event)">
-                    <input type="text" id="aparencia-url" class="input-dark flex-1 p-2 rounded text-xs" placeholder="Ou cole o link de uma imagem da internet (http...)" oninput="updateImagePreview(); salvarEstadoGeral();">
-                </div>
-                <input type="hidden" id="aparencia-base64">
-                <div id="aparencia-box" class="w-full h-80 border-2 border-dashed border-[#8a7350] rounded flex flex-col items-center justify-center text-center p-4 bg-black/40 overflow-hidden relative">
-                    <img id="aparencia-img" src="" alt="Aparência" class="hidden max-h-full max-w-full object-contain rounded">
-                    <p id="aparencia-placeholder" class="text-xs text-[#8a7350] italic">
-                        <i class="fa-solid fa-image text-3xl block mb-2"></i>
-                        Envie uma foto do seu dispositivo ou insira uma URL acima para visualizar o retrato.
+        <!-- Aba 4: Aparência & História -->
+        <div id="tab-aparencia-historia" class="tab-content hidden space-y-6">
+            <div class="space-y-4">
+                <h2 class="cinzel text-sm font-bold text-[#d4af37] uppercase border-b border-[#9a783e]/30 pb-1.5">
+                    <i class="fa-solid fa-user-gear mr-1.5"></i> Aparência & Foto
+                </h2>
+                <div>
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
+                        <label class="block text-xs uppercase text-[#a88d58] font-bold">Foto do Personagem</label>
+                        <span class="text-[10px] text-gray-400">Limite: até 700 KB por imagem</span>
+                    </div>
+                    <div class="flex flex-col md:flex-row gap-2 mb-2">
+                        <button type="button" onclick="document.getElementById('aparencia-file').click()" class="btn-stepper px-3 py-2 rounded text-xs font-bold flex items-center justify-center">
+                            <i class="fa-solid fa-file-image mr-1.5 text-amber-400"></i> Selecionar Foto do Dispositivo
+                        </button>
+                        <button type="button" onclick="removerImagem()" class="px-3 py-2 rounded text-xs font-bold flex items-center justify-center bg-red-950/50 border border-red-800/70 text-red-300 hover:bg-red-900/60 transition">
+                            <i class="fa-solid fa-trash mr-1.5"></i> Remover Foto
+                        </button>
+                        <input type="file" id="aparencia-file" accept="image/*" class="hidden" onchange="carregarImagemLocal(event)">
+                        <input type="text" id="aparencia-url" class="input-dark flex-1 p-2 rounded text-xs" placeholder="Ou cole o link de uma imagem da internet (http...)" oninput="updateImagePreview(); salvarEstadoGeral();">
+                    </div>
+                    <p id="aparencia-size-warning" class="hidden mb-2 p-2.5 rounded border border-red-600/80 bg-red-950/60 text-xs text-red-200 font-bold">
+                        <i class="fa-solid fa-triangle-exclamation mr-1.5 text-red-400"></i>
+                        <span id="aparencia-size-warning-text"></span>
                     </p>
+                    <input type="hidden" id="aparencia-base64">
+                    <div id="aparencia-box" class="w-full h-80 border-2 border-dashed border-[#8a7350] rounded flex flex-col items-center justify-center text-center p-4 bg-black/40 overflow-hidden relative">
+                        <img id="aparencia-img" src="" alt="Aparência" class="hidden max-h-full max-w-full object-contain rounded">
+                        <p id="aparencia-placeholder" class="text-xs text-[#8a7350] italic">
+                            <i class="fa-solid fa-image text-3xl block mb-2"></i>
+                            Envie uma foto do seu dispositivo ou insira uma URL acima para visualizar o retrato.
+                        </p>
+                    </div>
+                </div>
+
+                <div>
+                    <label for="aparencia-desc" class="block text-xs uppercase text-[#a88d58] mb-1 font-bold">
+                        <i class="fa-solid fa-id-badge mr-1"></i> Descrição da Aparência
+                    </label>
+                    <textarea id="aparencia-desc" rows="4" class="input-dark w-full p-3 rounded text-sm" placeholder="Descreva altura, porte físico, roupas, cabelo, olhos, cicatrizes, acessórios e trejeitos do personagem..."></textarea>
                 </div>
             </div>
 
-            <div>
-                <label for="aparencia-desc" class="block text-xs uppercase text-[#a88d58] mb-1 font-bold">
-                    <i class="fa-solid fa-id-badge mr-1"></i> Descrição da Aparência
-                </label>
-                <textarea id="aparencia-desc" rows="5" class="input-dark w-full p-3 rounded text-sm" placeholder="Descreva altura, porte físico, roupas, cabelo, olhos, cicatrizes, acessórios e trejeitos do personagem..."></textarea>
+            <div class="space-y-4 border-t border-[#9a783e]/30 pt-4">
+                <h2 class="cinzel text-sm font-bold text-[#d4af37] uppercase border-b border-[#9a783e]/30 pb-1.5">
+                    <i class="fa-solid fa-feather-pointed mr-1.5"></i> História & Origem
+                </h2>
+                <div>
+                    <label for="historia-text" class="block text-xs uppercase text-[#a88d58] mb-1 font-bold">
+                        História do Personagem
+                    </label>
+                    <textarea id="historia-text" rows="6" class="input-dark w-full p-3 rounded text-sm" placeholder="Escreva o passado do seu personagem, sua vida antes de despertar como Beyonder, motivações, família e âncoras emocionais..."></textarea>
+                </div>
             </div>
         </div>
 
-        <!-- Aba 5: História, Pertences & Notas -->
-        <div id="tab-anotacoes" class="tab-content hidden space-y-4">
+        <!-- Aba 5: Inventário & Anotações -->
+        <div id="tab-inventario-anotacoes" class="tab-content hidden space-y-5">
             <div>
-                <label for="historia-text" class="block text-xs uppercase text-[#a88d58] mb-1 font-bold">
-                    <i class="fa-solid fa-feather-pointed mr-1"></i> História & Origem do Personagem
+                <label for="pertences-text" class="cinzel block text-sm font-bold text-[#d4af37] uppercase mb-2">
+                    <i class="fa-solid fa-suitcase mr-1.5"></i> Inventário
                 </label>
-                <textarea id="historia-text" rows="6" class="input-dark w-full p-3 rounded text-sm" placeholder="Escreva o passado do seu personagem, sua vida antes de despertar como Beyonder, motivações, família e âncoras emocionais..."></textarea>
+                <textarea id="pertences-text" rows="6" class="input-dark w-full p-3 rounded text-sm" placeholder="Liste seus pertences, itens valiosos, armas e equipamentos..."></textarea>
             </div>
             <div>
-                <label for="pertences-text" class="block text-xs uppercase text-[#a88d58] mb-1 font-bold">
-                    <i class="fa-solid fa-suitcase mr-1"></i> Artefatos Selados & Inventário
+                <label for="notas-text" class="cinzel block text-sm font-bold text-[#d4af37] uppercase mb-2">
+                    <i class="fa-solid fa-scroll mr-1.5"></i> Anotações
                 </label>
-                <textarea id="pertences-text" rows="4" class="input-dark w-full p-3 rounded text-sm" placeholder="Liste seus pertences, itens valiosos, armas e selos..."></textarea>
-            </div>
-            <div>
-                <label for="notas-text" class="block text-xs uppercase text-[#a88d58] mb-1 font-bold">
-                    <i class="fa-solid fa-scroll mr-1"></i> Notas de Investigação & Rituais
-                </label>
-                <textarea id="notas-text" rows="5" class="input-dark w-full p-3 rounded text-sm" placeholder="Anotações gerais da campanha, rituais conhecidos, contatos, pistas..."></textarea>
+                <textarea id="notas-text" rows="6" class="input-dark w-full p-3 rounded text-sm" placeholder="Anotações gerais da campanha, contatos, pistas e observações..."></textarea>
             </div>
         </div>
 
@@ -540,6 +554,8 @@
     </div>
 
     <script>
+        const MAX_IMAGE_BYTES = 700 * 1024;
+
         const SKILLS = [
             { id: 'acrobacia', name: 'Acrobacia', attr: 'AGI' },
             { id: 'atletismo', name: 'Atletismo', attr: 'FOR' },
@@ -597,14 +613,14 @@
                 banner.classList.remove('hidden');
                 banner.classList.add('flex');
                 if (nameEl) nameEl.textContent = rotulo;
-                container.querySelectorAll('#tab-habilidades button, #tab-detalhes button, .status-grid button, .attr-grid button').forEach(btn => {
+                container.querySelectorAll('#tab-habilidades button, #tab-aparencia-historia button, .status-grid button, .attr-grid button').forEach(btn => {
                     btn.classList.add('hidden');
                 });
             } else {
                 container.classList.remove('readonly-sheet');
                 banner.classList.add('hidden');
                 banner.classList.remove('flex');
-                container.querySelectorAll('#tab-habilidades button, #tab-detalhes button, .status-grid button, .attr-grid button').forEach(btn => {
+                container.querySelectorAll('#tab-habilidades button, #tab-aparencia-historia button, .status-grid button, .attr-grid button').forEach(btn => {
                     btn.classList.remove('hidden');
                 });
                 if (!window.firebaseCloud?.isMaster) {
@@ -790,13 +806,50 @@
             if (!skipSave) salvarEstadoGeral();
         }
 
+        function mostrarAvisoImagem(mensagem) {
+            const box = document.getElementById('aparencia-size-warning');
+            const text = document.getElementById('aparencia-size-warning-text');
+            if (!box || !text) return;
+            text.textContent = mensagem;
+            box.classList.remove('hidden');
+        }
+
+        function limparAvisoImagem() {
+            const box = document.getElementById('aparencia-size-warning');
+            const text = document.getElementById('aparencia-size-warning-text');
+            if (text) text.textContent = '';
+            if (box) box.classList.add('hidden');
+        }
+
+        function formatarKB(bytes) {
+            return `${(bytes / 1024).toFixed(0)} KB`;
+        }
+
         function carregarImagemLocal(event) {
             if (isMasterReadOnly) return;
             const file = event.target.files[0];
             if (!file) return;
+
+            if (file.size > MAX_IMAGE_BYTES) {
+                const msg = `A imagem selecionada tem ${formatarKB(file.size)} e excede o limite de ${formatarKB(MAX_IMAGE_BYTES)} aceito pelo site. Escolha uma imagem menor ou use um link de URL.`;
+                mostrarAvisoImagem(msg);
+                event.target.value = '';
+                alert(msg);
+                return;
+            }
+
+            limparAvisoImagem();
             const reader = new FileReader();
             reader.onload = function(e) {
                 const base64 = e.target.result;
+                const base64Bytes = new Blob([base64]).size;
+                if (base64Bytes > MAX_IMAGE_BYTES + 200 * 1024) {
+                    const msg = `A imagem codificada excede o tamanho aceito para salvamento na ficha. Use uma imagem menor ou um link de URL.`;
+                    mostrarAvisoImagem(msg);
+                    event.target.value = '';
+                    alert(msg);
+                    return;
+                }
                 document.getElementById('aparencia-base64').value = base64;
                 document.getElementById('aparencia-url').value = '';
                 localStorage.setItem('ficha_lotm_aparencia-base64', base64);
@@ -804,6 +857,18 @@
                 salvarEstadoGeral();
             };
             reader.readAsDataURL(file);
+        }
+
+        function removerImagem() {
+            if (isMasterReadOnly) return;
+            document.getElementById('aparencia-base64').value = '';
+            document.getElementById('aparencia-url').value = '';
+            document.getElementById('aparencia-file').value = '';
+            localStorage.removeItem('ficha_lotm_aparencia-base64');
+            localStorage.removeItem('ficha_lotm_aparencia-url');
+            limparAvisoImagem();
+            updateImagePreview();
+            salvarEstadoGeral();
         }
 
         function updateImagePreview() {
@@ -849,8 +914,8 @@
             const d = obterDadosFicha();
             const camposTexto = [
                 'char-personagem', 'char-player', 'char-caminho', 'char-sequencia', 'char-atuacao',
-                'vida-atual', 'sanidade-atual', 'ca-equip', 'ree-atual', 'corrupcao-val',
-                'traumas-text', 'dinheiro-pence', 'dinheiro-solis', 'dinheiro-libras',
+                'vida-atual', 'sanidade-atual', 'ca-equip', 'ree-atual', 'rituais-text',
+                'dinheiro-pence', 'dinheiro-solis', 'dinheiro-libras',
                 'char-profissao', 'char-salario', 'char-endereco',
                 'aparencia-url', 'aparencia-base64', 'aparencia-desc',
                 'historia-text', 'pertences-text', 'notas-text'
@@ -885,6 +950,7 @@
             const habContainer = document.getElementById('habilidades-list');
             if (habContainer) habContainer.innerHTML = '';
 
+            limparAvisoImagem();
             updateImagePreview();
             calcularTudo();
             isApplyingCloudData = false;
@@ -920,6 +986,7 @@
                 if (persistLocal) localStorage.setItem('ficha_lotm_habilidadesList', JSON.stringify(data.habilidadesList || []));
             }
 
+            limparAvisoImagem();
             updateImagePreview();
             calcularTudo();
             isApplyingCloudData = false;
@@ -1182,7 +1249,8 @@
                 const data = obterDadosFicha();
                 const bytes = new Blob([JSON.stringify(data)]).size;
                 if (bytes > 900000) {
-                    atualizarStatusNuvem('Foto grande demais (>900KB)', 'text-red-400');
+                    atualizarStatusNuvem('Ficha grande demais (>900KB)', 'text-red-400');
+                    mostrarAvisoImagem('A ficha inteira excedeu o limite do banco de dados. Remova ou reduza a imagem.');
                     return;
                 }
                 await window.firebaseCloud.saveSheet(data);
