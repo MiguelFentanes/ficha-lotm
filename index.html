@@ -173,23 +173,80 @@
 </head>
 <body class="min-h-screen p-2 md:p-6">
 
+    <!-- Modal de Conta (Username + Senha) -->
+    <div id="auth-modal" class="fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4 hidden">
+        <div class="bg-dark-card rounded-lg max-w-md w-full p-6 relative border border-[#9a783e]">
+            <button type="button" onclick="fecharModalAuth()" class="absolute top-3 right-3 text-[#a88d58] hover:text-white text-lg">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+            <h2 class="cinzel text-xl font-bold gold-gradient-text uppercase text-center mb-1">
+                <i class="fa-solid fa-key mr-1.5"></i> Conta da Ficha
+            </h2>
+            <p class="text-xs text-[#a88d58] text-center mb-4">
+                Entre ou registe-se com um <strong>username</strong> para sincronizar a ficha entre dispositivos.
+            </p>
+
+            <div class="flex border-b border-[#4a3a20] mb-4">
+                <button type="button" id="auth-tab-login" onclick="setAuthMode('login')" class="flex-1 py-2 text-xs font-bold uppercase text-[#fceabb] border-b-2 border-[#d4af37]">
+                    Entrar
+                </button>
+                <button type="button" id="auth-tab-register" onclick="setAuthMode('register')" class="flex-1 py-2 text-xs font-bold uppercase text-[#8a7350] border-b-2 border-transparent">
+                    Criar Conta
+                </button>
+            </div>
+
+            <form id="auth-form" onsubmit="submeterAuth(event)" class="space-y-3">
+                <div>
+                    <label for="auth-username" class="block text-xs uppercase text-[#a88d58] mb-1 font-bold">Username</label>
+                    <input type="text" id="auth-username" required autocomplete="username" class="input-dark w-full p-2.5 rounded text-sm" placeholder="ex: klein_moretti">
+                    <span class="text-[10px] text-gray-400">Apenas letras, números, ponto, traço ou sublinhado (mín. 3 caracteres).</span>
+                </div>
+                <div>
+                    <label for="auth-password" class="block text-xs uppercase text-[#a88d58] mb-1 font-bold">Palavra-passe</label>
+                    <input type="password" id="auth-password" required minlength="6" autocomplete="current-password" class="input-dark w-full p-2.5 rounded text-sm" placeholder="Mínimo 6 caracteres">
+                </div>
+                <p id="auth-error" class="text-xs text-red-400 hidden"></p>
+                <button type="submit" id="auth-submit-btn" class="btn-stepper w-full py-2.5 rounded text-sm font-bold uppercase">
+                    Entrar
+                </button>
+            </form>
+        </div>
+    </div>
+
     <div id="ficha-container" class="max-w-5xl mx-auto bg-dark-card rounded-lg p-4 md:p-8 relative">
         
-        <!-- Botões de Ação -->
-        <div class="flex flex-wrap justify-end gap-2 mb-4" data-html2canvas-ignore="true">
-            <button type="button" onclick="baixarPDF()" class="btn-stepper px-3 py-1.5 rounded text-xs font-bold flex items-center border-red-700 hover:border-red-500 bg-red-950/40">
-                <i class="fa-solid fa-file-pdf mr-1.5 text-red-400"></i> Baixar PDF
-            </button>
-            <button type="button" onclick="compartilharWhatsApp()" class="btn-stepper px-3 py-1.5 rounded text-xs font-bold flex items-center border-green-700 hover:border-green-500 bg-green-950/40">
-                <i class="fa-brands fa-whatsapp mr-1.5 text-green-400"></i> WhatsApp
-            </button>
-            <button type="button" onclick="exportarFicha()" class="btn-stepper px-3 py-1.5 rounded text-xs font-bold flex items-center">
-                <i class="fa-solid fa-download mr-1.5"></i> Exportar JSON
-            </button>
-            <button type="button" onclick="document.getElementById('import-file').click()" class="btn-stepper px-3 py-1.5 rounded text-xs font-bold flex items-center">
-                <i class="fa-solid fa-upload mr-1.5"></i> Importar Ficha
-            </button>
-            <input type="file" id="import-file" class="hidden" accept=".json, .pdf" onchange="importarFicha(event)">
+        <!-- Barra de Conta + Botões de Ação -->
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4" data-html2canvas-ignore="true">
+            <div class="flex flex-wrap items-center gap-2 text-xs">
+                <span id="cloud-status" class="px-2.5 py-1 rounded bg-black/50 border border-[#4a3a20] text-[#a88d58] flex items-center">
+                    <i class="fa-solid fa-hard-drive mr-1.5"></i> Modo Local
+                </span>
+                <button type="button" id="btn-abrir-auth" onclick="abrirModalAuth('login')" class="btn-stepper px-3 py-1.5 rounded font-bold flex items-center border-amber-600/70">
+                    <i class="fa-solid fa-user mr-1.5 text-amber-300"></i> Entrar / Criar Conta
+                </button>
+                <button type="button" id="btn-salvar-nuvem" onclick="salvarNaNuvem(true)" class="btn-stepper px-3 py-1.5 rounded font-bold hidden items-center border-sky-700 bg-sky-950/40">
+                    <i class="fa-solid fa-cloud-arrow-up mr-1.5 text-sky-300"></i> Guardar na Nuvem
+                </button>
+                <button type="button" id="btn-sair-conta" onclick="sairConta()" class="btn-stepper px-3 py-1.5 rounded font-bold hidden items-center border-gray-600">
+                    <i class="fa-solid fa-right-from-bracket mr-1.5"></i> Sair
+                </button>
+            </div>
+
+            <div class="flex flex-wrap justify-end gap-2">
+                <button type="button" onclick="baixarPDF()" class="btn-stepper px-3 py-1.5 rounded text-xs font-bold flex items-center border-red-700 hover:border-red-500 bg-red-950/40">
+                    <i class="fa-solid fa-file-pdf mr-1.5 text-red-400"></i> Baixar PDF
+                </button>
+                <button type="button" onclick="compartilharWhatsApp()" class="btn-stepper px-3 py-1.5 rounded text-xs font-bold flex items-center border-green-700 hover:border-green-500 bg-green-950/40">
+                    <i class="fa-brands fa-whatsapp mr-1.5 text-green-400"></i> WhatsApp
+                </button>
+                <button type="button" onclick="exportarFicha()" class="btn-stepper px-3 py-1.5 rounded text-xs font-bold flex items-center">
+                    <i class="fa-solid fa-download mr-1.5"></i> Exportar JSON
+                </button>
+                <button type="button" onclick="document.getElementById('import-file').click()" class="btn-stepper px-3 py-1.5 rounded text-xs font-bold flex items-center">
+                    <i class="fa-solid fa-upload mr-1.5"></i> Importar Ficha
+                </button>
+                <input type="file" id="import-file" class="hidden" accept=".json, .pdf" onchange="importarFicha(event)">
+            </div>
         </div>
 
         <!-- Cabeçalho -->
@@ -498,6 +555,8 @@
         ];
 
         let manualFlags = { pv: false, san: false, ca: false };
+        let cloudSyncTimer = null;
+        let isApplyingCloudData = false;
 
         function switchTab(evt, tabId) {
             const contents = document.querySelectorAll('.tab-content');
@@ -647,7 +706,7 @@
             });
         }
 
-        function adicionarHabilidade(nome = '', custo = '', desc = '') {
+        function adicionarHabilidade(nome = '', custo = '', desc = '', skipSave = false) {
             const container = document.getElementById('habilidades-list');
             if (!container) return;
 
@@ -666,7 +725,7 @@
                 <textarea placeholder="Descrição do efeito, dano ou bônus..." class="input-dark p-1.5 rounded text-xs hab-desc" rows="2" oninput="salvarEstadoGeral()">${desc}</textarea>
             `;
             container.appendChild(card);
-            salvarEstadoGeral();
+            if (!skipSave) salvarEstadoGeral();
         }
 
         function carregarImagemLocal(event) {
@@ -679,6 +738,7 @@
                     document.getElementById('aparencia-url').value = ''; 
                     localStorage.setItem('ficha_lotm_aparencia-base64', base64);
                     updateImagePreview();
+                    salvarEstadoGeral();
                 };
                 reader.readAsDataURL(file);
             }
@@ -705,7 +765,7 @@
 
         function obterDadosFicha() {
             const data = {};
-            document.querySelectorAll('input, textarea, select').forEach(el => {
+            document.querySelectorAll('#ficha-container input, #ficha-container textarea, #ficha-container select').forEach(el => {
                 if (el.id && el.type !== 'file') {
                     data[el.id] = el.type === 'checkbox' ? el.checked : el.value;
                 }
@@ -726,6 +786,7 @@
         }
 
         function aplicarDadosFicha(data) {
+            isApplyingCloudData = true;
             if (data.manualFlags) {
                 manualFlags = data.manualFlags;
                 Object.keys(manualFlags).forEach(k => localStorage.setItem('manual_' + k, manualFlags[k]));
@@ -736,11 +797,11 @@
                 const el = document.getElementById(id);
                 if (el) {
                     if (el.type === 'checkbox') {
-                        el.checked = data[id];
-                        localStorage.setItem('ficha_lotm_' + id, data[id]);
+                        el.checked = Boolean(data[id]);
+                        localStorage.setItem('ficha_lotm_' + id, el.checked);
                     } else {
-                        el.value = data[id];
-                        localStorage.setItem('ficha_lotm_' + id, data[id]);
+                        el.value = data[id] ?? '';
+                        localStorage.setItem('ficha_lotm_' + id, el.value);
                     }
                 }
             });
@@ -749,15 +810,18 @@
             if (container) {
                 container.innerHTML = '';
                 if (data.habilidadesList && Array.isArray(data.habilidadesList)) {
-                    data.habilidadesList.forEach(h => adicionarHabilidade(h.nome, h.custo, h.desc));
+                    data.habilidadesList.forEach(h => adicionarHabilidade(h.nome, h.custo, h.desc, true));
                 }
+                localStorage.setItem('ficha_lotm_habilidadesList', JSON.stringify(data.habilidadesList || []));
             }
             
             updateImagePreview();
             calcularTudo();
+            isApplyingCloudData = false;
         }
 
         function salvarEstadoGeral() {
+            if (isApplyingCloudData) return;
             const data = obterDadosFicha();
             Object.keys(data).forEach(k => {
                 if (typeof data[k] === 'object') {
@@ -766,6 +830,21 @@
                     localStorage.setItem('ficha_lotm_' + k, data[k]);
                 }
             });
+
+            if (window.firebaseCloud && window.firebaseCloud.currentUser) {
+                atualizarStatusNuvem('A guardar...', 'text-amber-300');
+                clearTimeout(cloudSyncTimer);
+                cloudSyncTimer = setTimeout(() => {
+                    salvarNaNuvem(false);
+                }, 1200);
+            }
+        }
+
+        function atualizarStatusNuvem(texto, corClass = 'text-emerald-300') {
+            const el = document.getElementById('cloud-status');
+            if (!el) return;
+            el.className = `px-2.5 py-1 rounded bg-black/50 border border-[#4a3a20] ${corClass} flex items-center`;
+            el.innerHTML = `<i class="fa-solid fa-cloud mr-1.5"></i> ${texto}`;
         }
 
         // Prepara a ficha para PDF com divisão EXATA entre Página 1 e Página 2
@@ -781,7 +860,6 @@
                 }
             });
 
-            // Injeta uma quebra de página NATIVA do html2pdf antes de Habilidades Beyonder
             const tabHabilidades = document.getElementById('tab-habilidades');
             if (tabHabilidades && !document.getElementById('temp-page-break-1')) {
                 const pb = document.createElement('div');
@@ -790,7 +868,6 @@
                 tabHabilidades.parentNode.insertBefore(pb, tabHabilidades);
             }
 
-            // Esconde a caixa de foto no PDF se não houver imagem carregada
             const img = document.getElementById('aparencia-img');
             const tabDetalhes = document.getElementById('tab-detalhes');
             if (img && img.classList.contains('hidden') && tabDetalhes) {
@@ -798,7 +875,6 @@
                 tabDetalhes.classList.add('hidden');
             }
 
-            // Converte todos os <textarea> em <div> expansíveis para não cortar nenhum texto
             document.querySelectorAll('#ficha-container textarea').forEach(ta => {
                 const mirror = document.createElement('div');
                 mirror.className = 'input-dark w-full p-2.5 rounded pdf-export-mirror temp-pdf-mirror';
@@ -813,7 +889,6 @@
             const container = document.getElementById('ficha-container');
             container.classList.remove('pdf-mode');
 
-            // Remove as quebras de página e espelhos temporários
             document.querySelectorAll('.temp-pdf-break').forEach(el => el.remove());
             document.querySelectorAll('.temp-pdf-mirror').forEach(el => el.remove());
             document.querySelectorAll('#ficha-container textarea').forEach(ta => {
@@ -926,7 +1001,7 @@
         }
 
         document.addEventListener('input', (e) => {
-            if (!e.target.id) return;
+            if (!e.target.id || e.target.closest('#auth-modal')) return;
             salvarEstadoGeral();
         });
 
@@ -937,7 +1012,7 @@
             manualFlags.san = localStorage.getItem('manual_san') === 'true';
             manualFlags.ca = localStorage.getItem('manual_ca') === 'true';
 
-            document.querySelectorAll('input, textarea, select').forEach(el => {
+            document.querySelectorAll('#ficha-container input, #ficha-container textarea, #ficha-container select').forEach(el => {
                 if (!el.id) return;
                 const saved = localStorage.getItem('ficha_lotm_' + el.id);
                 if (saved !== null) {
@@ -954,7 +1029,7 @@
                 try {
                     const list = JSON.parse(habSalvas);
                     if (Array.isArray(list)) {
-                        list.forEach(h => adicionarHabilidade(h.nome, h.custo, h.desc));
+                        list.forEach(h => adicionarHabilidade(h.nome, h.custo, h.desc, true));
                     }
                 } catch(e){}
             }
@@ -994,6 +1069,7 @@
 
                     const data = JSON.parse(decodeURIComponent(subjectMetadata));
                     aplicarDadosFicha(data);
+                    salvarEstadoGeral();
                     alert("Ficha importada com sucesso do arquivo PDF!");
 
                 } else if (file.name.endsWith('.json') || file.type === 'application/json') {
@@ -1002,6 +1078,7 @@
                         try {
                             const data = JSON.parse(e.target.result);
                             aplicarDadosFicha(data);
+                            salvarEstadoGeral();
                             alert("Ficha importada com sucesso do arquivo JSON!");
                         } catch (err) {
                             alert("Erro ao ler o arquivo JSON.");
@@ -1017,7 +1094,207 @@
                 event.target.value = '';
             }
         }
+
+        // --- UI de Autenticação ---
+        let authMode = 'login';
+
+        function abrirModalAuth(mode = 'login') {
+            setAuthMode(mode);
+            document.getElementById('auth-error').classList.add('hidden');
+            document.getElementById('auth-modal').classList.remove('hidden');
+        }
+
+        function fecharModalAuth() {
+            document.getElementById('auth-modal').classList.add('hidden');
+        }
+
+        function setAuthMode(mode) {
+            authMode = mode;
+            const loginTab = document.getElementById('auth-tab-login');
+            const regTab = document.getElementById('auth-tab-register');
+            const btn = document.getElementById('auth-submit-btn');
+
+            if (mode === 'login') {
+                loginTab.className = 'flex-1 py-2 text-xs font-bold uppercase text-[#fceabb] border-b-2 border-[#d4af37]';
+                regTab.className = 'flex-1 py-2 text-xs font-bold uppercase text-[#8a7350] border-b-2 border-transparent';
+                btn.textContent = 'Entrar';
+            } else {
+                regTab.className = 'flex-1 py-2 text-xs font-bold uppercase text-[#fceabb] border-b-2 border-[#d4af37]';
+                loginTab.className = 'flex-1 py-2 text-xs font-bold uppercase text-[#8a7350] border-b-2 border-transparent';
+                btn.textContent = 'Criar Conta';
+            }
+        }
+
+        async function submeterAuth(event) {
+            event.preventDefault();
+            const errEl = document.getElementById('auth-error');
+            errEl.classList.add('hidden');
+
+            const rawUser = document.getElementById('auth-username').value.trim().toLowerCase();
+            const password = document.getElementById('auth-password').value;
+
+            if (!/^[a-z0-9._-]{3,}$/.test(rawUser)) {
+                errEl.textContent = 'Username inválido. Use apenas letras, números, ., _ ou - (mín. 3).';
+                errEl.classList.remove('hidden');
+                return;
+            }
+
+            if (!window.firebaseCloud) {
+                errEl.textContent = 'Firebase ainda não inicializou.';
+                errEl.classList.remove('hidden');
+                return;
+            }
+
+            const btn = document.getElementById('auth-submit-btn');
+            btn.disabled = true;
+            btn.textContent = 'A processar...';
+
+            try {
+                await window.firebaseCloud.authenticate(authMode, rawUser, password);
+                fecharModalAuth();
+            } catch (err) {
+                let msg = 'Não foi possível autenticar.';
+                if (err.code === 'auth/email-already-in-use') msg = 'Esse username já está em uso.';
+                else if (err.code === 'auth/invalid-credential' || err.code === 'auth/user-not-found' || err.code === 'auth/wrong-password') msg = 'Username ou palavra-passe incorretos.';
+                else if (err.code === 'auth/weak-password') msg = 'A palavra-passe precisa de pelo menos 6 caracteres.';
+                errEl.textContent = msg;
+                errEl.classList.remove('hidden');
+            } finally {
+                btn.disabled = false;
+                btn.textContent = authMode === 'login' ? 'Entrar' : 'Criar Conta';
+            }
+        }
+
+        async function salvarNaNuvem(mostrarAlerta = false) {
+            if (!window.firebaseCloud || !window.firebaseCloud.currentUser) return;
+            try {
+                const data = obterDadosFicha();
+                await window.firebaseCloud.saveSheet(data);
+                atualizarStatusNuvem(`Sincronizado (${window.firebaseCloud.username})`, 'text-emerald-300');
+                if (mostrarAlerta) alert('Ficha guardada na nuvem com sucesso!');
+            } catch (e) {
+                atualizarStatusNuvem('Erro ao guardar na nuvem', 'text-red-400');
+                if (mostrarAlerta) alert('Erro ao guardar na nuvem. Verifique as regras do Firestore.');
+            }
+        }
+
+        async function sairConta() {
+            if (!window.firebaseCloud) return;
+            await window.firebaseCloud.logout();
+        }
+    </script>
+
+    <!-- Firebase Auth + Firestore -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+        import {
+            getAuth,
+            createUserWithEmailAndPassword,
+            signInWithEmailAndPassword,
+            signOut,
+            onAuthStateChanged
+        } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+        import {
+            getFirestore,
+            doc,
+            getDoc,
+            setDoc
+        } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyAXwdPpx_R8Q6_U00_Dysl9DvOcZs_wFuc",
+            authDomain: "ficha-lotm-43ae9.firebaseapp.com",
+            projectId: "ficha-lotm-43ae9",
+            storageBucket: "ficha-lotm-43ae9.firebasestorage.app",
+            messagingSenderId: "102695525298",
+            appId: "1:102695525298:web:4309de0fc04eb7d0f122ab"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+        const DOMAIN = "ficha-lotm.app";
+
+        function usernameToEmail(username) {
+            return `${username}@${DOMAIN}`;
+        }
+
+        function emailToUsername(email) {
+            return email ? email.replace(`@${DOMAIN}`, "") : "";
+        }
+
+        window.firebaseCloud = {
+            currentUser: null,
+            username: "",
+            async authenticate(mode, username, password) {
+                const email = usernameToEmail(username);
+                if (mode === "register") {
+                    const cred = await createUserWithEmailAndPassword(auth, email, password);
+                    const localData = obterDadosFicha();
+                    await setDoc(doc(db, "fichas", cred.user.uid), {
+                        username,
+                        data: localData,
+                        updatedAt: new Date().toISOString()
+                    });
+                } else {
+                    await signInWithEmailAndPassword(auth, email, password);
+                }
+            },
+            async saveSheet(data) {
+                if (!this.currentUser) return;
+                await setDoc(doc(db, "fichas", this.currentUser.uid), {
+                    username: this.username,
+                    data,
+                    updatedAt: new Date().toISOString()
+                }, { merge: true });
+            },
+            async logout() {
+                await signOut(auth);
+            }
+        };
+
+        onAuthStateChanged(auth, async (user) => {
+            const btnAuth = document.getElementById("btn-abrir-auth");
+            const btnSave = document.getElementById("btn-salvar-nuvem");
+            const btnLogout = document.getElementById("btn-sair-conta");
+
+            if (user) {
+                window.firebaseCloud.currentUser = user;
+                window.firebaseCloud.username = emailToUsername(user.email);
+
+                btnAuth.classList.add("hidden");
+                btnSave.classList.remove("hidden");
+                btnSave.classList.add("flex");
+                btnLogout.classList.remove("hidden");
+                btnLogout.classList.add("flex");
+
+                atualizarStatusNuvem(`A carregar (${window.firebaseCloud.username})...`, "text-amber-300");
+
+                try {
+                    const snap = await getDoc(doc(db, "fichas", user.uid));
+                    if (snap.exists() && snap.data().data) {
+                        aplicarDadosFicha(snap.data().data);
+                        atualizarStatusNuvem(`Sincronizado (${window.firebaseCloud.username})`, "text-emerald-300");
+                    } else {
+                        await window.firebaseCloud.saveSheet(obterDadosFicha());
+                        atualizarStatusNuvem(`Sincronizado (${window.firebaseCloud.username})`, "text-emerald-300");
+                    }
+                } catch (e) {
+                    atualizarStatusNuvem("Erro ao carregar nuvem", "text-red-400");
+                }
+            } else {
+                window.firebaseCloud.currentUser = null;
+                window.firebaseCloud.username = "";
+
+                btnAuth.classList.remove("hidden");
+                btnSave.classList.add("hidden");
+                btnSave.classList.remove("flex");
+                btnLogout.classList.add("hidden");
+                btnLogout.classList.remove("flex");
+
+                atualizarStatusNuvem("Modo Local", "text-[#a88d58]");
+            }
+        });
     </script>
 </body>
 </html>
-
