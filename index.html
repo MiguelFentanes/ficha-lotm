@@ -94,8 +94,8 @@
         .attr-FOR { border-color: rgba(239, 68, 68, 0.6); }
         .attr-FOR .attr-badge { background-color: rgba(127, 29, 29, 0.8); color: #fca5a5; border-color: #ef4444; }
 
-        .attr-AGI { border-color: rgba(245, 158, 11, 0.6); }
-        .attr-AGI .attr-badge { background-color: rgba(120, 53, 15, 0.8); color: #fde047; border-color: #f59e0b; }
+        .attr-DES { border-color: rgba(245, 158, 11, 0.6); }
+        .attr-DES .attr-badge { background-color: rgba(120, 53, 15, 0.8); color: #fde047; border-color: #f59e0b; }
 
         .attr-INT { border-color: rgba(6, 182, 212, 0.6); }
         .attr-INT .attr-badge { background-color: rgba(22, 78, 99, 0.8); color: #67e8f9; border-color: #06b6d4; }
@@ -328,13 +328,13 @@
                     </div>
 
                     <div class="input-dark p-2 rounded border attr-AGI text-center">
-                        <span class="attr-badge px-2 py-0.5 rounded text-[10px] font-bold border block mb-1">AGI</span>
+                        <span class="attr-badge px-2 py-0.5 rounded text-[10px] font-bold border block mb-1">DES</span>
                         <div class="flex justify-center items-center space-x-1 mb-1">
-                            <button type="button" class="btn-stepper w-6 h-6 rounded text-xs font-bold" onclick="changeValue('attr-agi-val', -1)">-</button>
-                            <input type="number" id="attr-agi-val" value="10" class="input-dark w-10 text-center py-0.5 rounded font-bold text-xs" oninput="calcularTudo()">
-                            <button type="button" class="btn-stepper w-6 h-6 rounded text-xs font-bold" onclick="changeValue('attr-agi-val', 1)">+</button>
+                            <button type="button" class="btn-stepper w-6 h-6 rounded text-xs font-bold" onclick="changeValue('attr-des-val', -1)">-</button>
+                            <input type="number" id="attr-des-val" value="10" class="input-dark w-10 text-center py-0.5 rounded font-bold text-xs" oninput="calcularTudo()">
+                            <button type="button" class="btn-stepper w-6 h-6 rounded text-xs font-bold" onclick="changeValue('attr-des-val', 1)">+</button>
                         </div>
-                        <span id="mod-agi" class="text-[11px] font-bold text-amber-300 block">Mod: +0</span>
+                        <span id="mod-des" class="text-[11px] font-bold text-amber-300 block">Mod: +0</span>
                     </div>
 
                     <div class="input-dark p-2 rounded border attr-INT text-center">
@@ -558,14 +558,14 @@
 
         const ATTR_GROUPS = [
             { code: 'FOR', label: 'Força (FOR)', colorClass: 'text-red-400 border-red-900/70' },
-            { code: 'AGI', label: 'Agilidade (AGI)', colorClass: 'text-amber-300 border-amber-800/70' },
+            { code: 'DES', label: 'Destreza (DES)', colorClass: 'text-amber-300 border-amber-800/70' },
             { code: 'INT', label: 'Intelecto (INT)', colorClass: 'text-cyan-300 border-cyan-900/70' },
             { code: 'PRE', label: 'Presença (PRE)', colorClass: 'text-purple-300 border-purple-900/70' },
             { code: 'VIG', label: 'Vigor (VIG)', colorClass: 'text-emerald-300 border-emerald-900/70' }
         ];
 
         const SKILLS = [
-            { id: 'acrobacia', name: 'Acrobacia', attr: 'AGI' },
+            { id: 'acrobacia', name: 'Acrobacia', attr: 'DES' },
             { id: 'atletismo', name: 'Atletismo', attr: 'FOR' },
             { id: 'artes', name: 'Artes', attr: 'PRE' },
             { id: 'ciencias', name: 'Ciências', attr: 'INT' },
@@ -574,9 +574,9 @@
             { id: 'divinacao', name: 'Divinação', attr: 'PRE' },
             { id: 'enganacao', name: 'Enganação', attr: 'PRE' },
             { id: 'fortitude', name: 'Fortitude', attr: 'VIG' },
-            { id: 'furtividade', name: 'Furtividade', attr: 'AGI' },
+            { id: 'furtividade', name: 'Furtividade', attr: 'DES' },
             { id: 'historia', name: 'História', attr: 'INT' },
-            { id: 'iniciativa', name: 'Iniciativa', attr: 'AGI' },
+            { id: 'iniciativa', name: 'Iniciativa', attr: 'DES' },
             { id: 'intimidacao', name: 'Intimidação', attr: 'PRE' },
             { id: 'intuicao', name: 'Intuição', attr: 'PRE' },
             { id: 'investigacao', name: 'Investigação', attr: 'INT' },
@@ -584,9 +584,9 @@
             { id: 'medicina', name: 'Medicina', attr: 'INT' },
             { id: 'ocultismo', name: 'Ocultismo', attr: 'INT' },
             { id: 'percepcao', name: 'Percepção', attr: 'PRE' },
-            { id: 'pontaria', name: 'Pontaria', attr: 'AGI' },
-            { id: 'prestidigitacao', name: 'Prestidigitação', attr: 'AGI' },
-            { id: 'reflexos', name: 'Reflexos', attr: 'AGI' },
+            { id: 'pontaria', name: 'Pontaria', attr: 'DES' },
+            { id: 'prestidigitacao', name: 'Prestidigitação', attr: 'DES' },
+            { id: 'reflexos', name: 'Reflexos', attr: 'DES' },
             { id: 'religiao', name: 'Religião', attr: 'INT' },
             { id: 'rituais', name: 'Rituais', attr: 'INT' },
             { id: 'sobrevivencia', name: 'Sobrevivência', attr: 'VIG' },
