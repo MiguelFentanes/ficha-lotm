@@ -195,12 +195,12 @@
             <form id="auth-form" onsubmit="submeterAuth(event)" class="space-y-3">
                 <div>
                     <label for="auth-username" class="block text-xs uppercase text-[#a88d58] mb-1 font-bold">Username</label>
-                    <input type="text" id="auth-username" required autocomplete="username" class="input-dark w-full p-2.5 rounded text-sm" placeholder="ex: klein_moretti ou master">
+                    <input type="text" id="auth-username" required autocomplete="username" class="input-dark w-full p-2.5 rounded text-sm" placeholder="ex: klein_moretti">
                     <span class="text-[10px] text-gray-400">Apenas letras, números, ponto, traço ou sublinhado (mín. 3 caracteres).</span>
                 </div>
                 <div>
                     <label for="auth-password" class="block text-xs uppercase text-[#a88d58] mb-1 font-bold">Palavra-passe</label>
-                    <input type="password" id="auth-password" required minlength="6" autocomplete="current-password" class="input-dark w-full p-2.5 rounded text-sm" placeholder="Mínimo 6 caracteres (ou master para o Mestre)">
+                    <input type="password" id="auth-password" required minlength="6" autocomplete="current-password" class="input-dark w-full p-2.5 rounded text-sm" placeholder="Mínimo 6 caracteres">
                 </div>
                 <p id="auth-error" class="text-xs text-red-400 hidden"></p>
                 <button type="submit" id="auth-submit-btn" class="btn-stepper w-full py-2.5 rounded text-sm font-bold uppercase">
