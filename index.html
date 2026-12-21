@@ -556,6 +556,14 @@
     <script>
         const MAX_IMAGE_BYTES = 700 * 1024;
 
+        const ATTR_GROUPS = [
+            { code: 'FOR', label: 'Força (FOR)', colorClass: 'text-red-400 border-red-900/70' },
+            { code: 'AGI', label: 'Agilidade (AGI)', colorClass: 'text-amber-300 border-amber-800/70' },
+            { code: 'INT', label: 'Intelecto (INT)', colorClass: 'text-cyan-300 border-cyan-900/70' },
+            { code: 'PRE', label: 'Presença (PRE)', colorClass: 'text-purple-300 border-purple-900/70' },
+            { code: 'VIG', label: 'Vigor (VIG)', colorClass: 'text-emerald-300 border-emerald-900/70' }
+        ];
+
         const SKILLS = [
             { id: 'acrobacia', name: 'Acrobacia', attr: 'AGI' },
             { id: 'atletismo', name: 'Atletismo', attr: 'FOR' },
@@ -577,6 +585,7 @@
             { id: 'ocultismo', name: 'Ocultismo', attr: 'INT' },
             { id: 'percepcao', name: 'Percepção', attr: 'PRE' },
             { id: 'pontaria', name: 'Pontaria', attr: 'AGI' },
+            { id: 'prestidigitacao', name: 'Prestidigitação', attr: 'AGI' },
             { id: 'reflexos', name: 'Reflexos', attr: 'AGI' },
             { id: 'religiao', name: 'Religião', attr: 'INT' },
             { id: 'rituais', name: 'Rituais', attr: 'INT' },
@@ -761,26 +770,50 @@
         function renderSkills() {
             const container = document.getElementById('skills-container');
             if (!container) return;
+
+            container.className = 'space-y-4 text-xs';
             container.innerHTML = '';
 
-            SKILLS.forEach(skill => {
-                const div = document.createElement('div');
-                div.className = 'flex items-center justify-between input-dark p-1.5 rounded gap-1';
-                div.innerHTML = `
-                    <div class="flex items-center space-x-1.5 min-w-0">
-                        <input type="checkbox" id="per-${skill.id}-tr" class="accent-amber-500 w-3.5 h-3.5 cursor-pointer" onchange="calcularTudo()">
-                        <label for="per-${skill.id}-tr" class="truncate cursor-pointer select-none">
-                            ${skill.name} <span class="text-gray-400 text-[10px]">(${skill.attr})</span>
-                        </label>
-                    </div>
-                    <div class="flex items-center space-x-1 shrink-0">
-                        <span class="text-[9px] text-gray-400">Outros:</span>
-                        <input type="number" id="per-${skill.id}-outros" class="input-dark w-9 text-center rounded py-0.5 font-bold text-xs" placeholder="0" oninput="calcularTudo()">
-                        <span class="text-[9px] text-gray-400 font-bold ml-1">Total:</span>
-                        <span id="per-${skill.id}-total" class="w-7 text-center font-bold text-amber-300 text-xs">+0</span>
-                    </div>
-                `;
-                container.appendChild(div);
+            ATTR_GROUPS.forEach(group => {
+                const groupSkills = SKILLS
+                    .filter(skill => skill.attr === group.code)
+                    .sort((a, b) => a.name.localeCompare(b.name, 'pt-BR'));
+
+                if (groupSkills.length === 0) return;
+
+                const section = document.createElement('div');
+                section.className = 'space-y-1.5';
+
+                const header = document.createElement('h3');
+                header.className = `cinzel text-xs font-bold uppercase border-b pb-1 ${group.colorClass}`;
+                header.textContent = group.label;
+                section.appendChild(header);
+
+                const grid = document.createElement('div');
+                grid.className = 'grid grid-cols-1 md:grid-cols-2 gap-2';
+
+                groupSkills.forEach(skill => {
+                    const div = document.createElement('div');
+                    div.className = 'flex items-center justify-between input-dark p-1.5 rounded gap-1';
+                    div.innerHTML = `
+                        <div class="flex items-center space-x-1.5 min-w-0">
+                            <input type="checkbox" id="per-${skill.id}-tr" class="accent-amber-500 w-3.5 h-3.5 cursor-pointer" onchange="calcularTudo()">
+                            <label for="per-${skill.id}-tr" class="truncate cursor-pointer select-none">
+                                ${skill.name} <span class="text-gray-400 text-[10px]">(${skill.attr})</span>
+                            </label>
+                        </div>
+                        <div class="flex items-center space-x-1 shrink-0">
+                            <span class="text-[9px] text-gray-400">Outros:</span>
+                            <input type="number" id="per-${skill.id}-outros" class="input-dark w-9 text-center rounded py-0.5 font-bold text-xs" placeholder="0" oninput="calcularTudo()">
+                            <span class="text-[9px] text-gray-400 font-bold ml-1">Total:</span>
+                            <span id="per-${skill.id}-total" class="w-7 text-center font-bold text-amber-300 text-xs">+0</span>
+                        </div>
+                    `;
+                    grid.appendChild(div);
+                });
+
+                section.appendChild(grid);
+                container.appendChild(section);
             });
         }
 
